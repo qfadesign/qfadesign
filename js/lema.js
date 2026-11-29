@@ -42,23 +42,43 @@
   el.textContent='';el.append(lector,vis);
   el.classList.add('pre');
 
-  // cada renglón se agranda hasta ocupar todo el ancho disponible (en celu fluye normal, sin ajuste)
+  // cada renglón se agranda hasta ocupar todo el ancho disponible (en celu fluye normal, sin ajuste).
+  // Antes se confiaba en una sola medición + texto justificado: si el navegador medía distinto (otra tipografía de respaldo,
+  // redondeos de Safari/Firefox, zoom) el renglón se partía o los espacios se estiraban. Ahora el renglón nunca se parte
+  // (white-space:nowrap), se mide en el navegador real varias veces y el sobrante se reparte en espacios MUY chicos.
   const ren=[...vis.querySelectorAll('.lema-l')];
+  const MAXPX=260;                       // tamaño máximo de letra (pantallas ultra anchas)
+  const MAXESP=.14;                      // el espacio extra entre palabras nunca pasa de esto (en em)
   function ajustar(){
-    if(matchMedia('(max-width:760px)').matches){ren.forEach(l=>l.style.removeProperty('--lfs'));return}
+    if(matchMedia('(max-width:760px)').matches){
+      ren.forEach(l=>{l.style.removeProperty('--lfs');l.style.removeProperty('word-spacing')});return}
     el.classList.add('medir');
     const cs=getComputedStyle(el);
-    const disp=el.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
-    ren.forEach(l=>{
-      l.style.setProperty('--lfs','100px');
-      const w=l.getBoundingClientRect().width;
-      if(w>0)l.style.setProperty('--lfs',Math.min(170,100*disp/w*.995).toFixed(2)+'px');
+    const disp=el.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-1;
+    if(disp>40)ren.forEach(l=>{
+      const ancho=()=>l.getBoundingClientRect().width;
+      const poner=px=>l.style.setProperty('--lfs',px.toFixed(2)+'px');
+      l.style.removeProperty('word-spacing');
+      let fs=100;poner(fs);
+      // el ancho no crece exacto con el tamaño en todos los navegadores: se corrige midiendo de nuevo
+      for(let i=0;i<5;i++){const w=ancho();if(!(w>0))return;fs=Math.min(MAXPX,fs*disp/w);poner(fs)}
+      // nunca más ancho que el espacio disponible
+      for(let n=0;n<14&&ancho()>disp;n++){fs*=.996;poner(fs)}
+      // el sobrante (casi nada) se reparte entre los espacios
+      const sob=disp-ancho(),esp=l.querySelectorAll('.lww').length-1;
+      if(esp>0&&sob>0)l.style.setProperty('word-spacing',Math.min(sob/esp,MAXESP*fs).toFixed(2)+'px');
+      if(ancho()>disp)l.style.removeProperty('word-spacing');
     });
     el.classList.remove('medir');
   }
   ajustar();
-  if(document.fonts&&document.fonts.load)document.fonts.load('1em "Podium Var"').then(ajustar,()=>{});
-  let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(ajustar,120)});
+  if(document.fonts){
+    if(document.fonts.load)document.fonts.load('1em "Podium Var"').then(ajustar,()=>{});
+    if(document.fonts.ready)document.fonts.ready.then(ajustar,()=>{});
+  }
+  let rz=0;const reajustar=()=>{clearTimeout(rz);rz=setTimeout(ajustar,100)};
+  addEventListener('resize',reajustar);addEventListener('orientationchange',reajustar);addEventListener('load',reajustar);
+  if('ResizeObserver' in window){let ult=el.clientWidth;new ResizeObserver(()=>{if(el.clientWidth!==ult){ult=el.clientWidth;reajustar()}}).observe(el)}
 
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
   if(still||!('IntersectionObserver' in window)){el.classList.add('in');return}

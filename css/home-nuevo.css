@@ -45,7 +45,7 @@ html body .sobre .so-ph img.f.on{z-index:2}
    Para cambiar el look: --w-base = ancho de las palabras comunes, --w-clave = ancho de las palabras destacadas. */
 @font-face{font-family:"Podium Var";src:url("../fonts/PodiumSoft.ttf") format("truetype");font-weight:100 900;font-stretch:50% 200%;font-display:swap}
 .lema{--w-base:76;--w-clave:180;--w-ini:50}
-.lema-l{display:block;font-size:var(--lfs,1em)}
+.lema-l{display:block;white-space:nowrap;font-size:var(--lfs,1em)} /* nowrap: el renglón nunca se parte; el tamaño lo calcula js/lema.js */
 .lww{display:inline-block;white-space:nowrap}
 .lw{display:inline-block;position:relative;overflow:hidden;vertical-align:top;padding:.08em 0 .14em;margin:-.08em 0 -.14em}
 .lw-i{display:inline-block;position:relative;font-variation-settings:"wdth" var(--w,76)}
@@ -76,7 +76,7 @@ html body .lema.pre.medir .lw.k-n .lw-i,html body .lema.pre.medir .lw.k-c .lw-i{
  }
 }
 @media(max-width:760px){
- .lema-l{display:inline}
+ .lema-l{display:inline;white-space:normal}
  html body .lema .lema-vis{text-align:left;text-align-last:left}
 }
 @media(prefers-reduced-motion:reduce){
