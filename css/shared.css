@@ -171,7 +171,7 @@ footer{position:relative;z-index:1;background:none;color:#fff;overflow:hidden}
 .qf-redes a:hover::after,.qf-redes a:focus-visible::after{transform:scaleX(1)}
 .qf-redes a:focus-visible{outline:2px solid #fff;outline-offset:6px;border-radius:2px}
 .qf-datos{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:12px 22px}
-.qf-subir{position:relative;display:inline-block;padding:.2em 0;border:0;border-radius:0;background:none;cursor:pointer;font-family:var(--fh);font-weight:900;font-style:normal;font-size:clamp(17px,1.6vw,22px);line-height:1.1;letter-spacing:-.01em;color:#fff;-webkit-tap-highlight-color:transparent}
+.qf-subir{position:relative;display:inline-block;padding:.2em 0;border:0;border-radius:0;background:none;cursor:pointer;font-family:var(--f);font-weight:300;font-style:normal;font-size:clamp(17px,1.6vw,22px);line-height:1.1;color:#fff;-webkit-tap-highlight-color:transparent}
 .qf-subir::after{content:"";position:absolute;left:0;right:0;bottom:-.05em;height:2px;border-radius:2px;background:currentColor;transform:scaleX(0);transform-origin:left center;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .qf-subir:hover::after,.qf-subir:focus-visible::after{transform:scaleX(1)}
 .qf-subir:focus-visible{outline:2px solid #fff;outline-offset:6px;border-radius:2px}
