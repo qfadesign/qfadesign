@@ -138,17 +138,57 @@ nav>a:first-child:focus-visible::before{opacity:1;scale:1;rotate:-1.5deg}
 @keyframes rip{to{transform:scale(1);opacity:0}}
 @media(prefers-reduced-motion:reduce){.rip{display:none}}
 
-/* PIE: sin fondo propio, se ve el fondo de cada página */
+/* PIE (todas las páginas y los juegos)
+   · Arriba, la marca gigante de siempre (recortada abajo) y, por delante, los stickers de qfadesign: caen al llegar al pie, se apilan y se pueden agarrar y tirar (js/pie.js, física con js/vendor/matter.min.js).
+   · Abajo, las redes (solo texto en negrita, con subrayado al pasar el mouse) y "Volver arriba".
+   · Sin fondo propio: se ve el de cada página (azul, o negro en Inicio, Portfolio, Jueguitos y los juegos). */
 footer{position:relative;z-index:1;background:none;color:#fff;overflow:hidden}
-.gran{line-height:0;overflow:hidden;padding:clamp(6px,1.5vw,20px) clamp(16px,2vw,28px) 0}
-.gran img{width:100%;transform:translateY(38%)}
-.pie{position:relative;background:none;display:flex;justify-content:center;align-items:center;gap:14px 26px;padding:22px clamp(16px,2vw,28px);font-weight:900;font-style:italic;font-size:clamp(16px,1.6vw,22px);font-family:var(--fh)}
-.redes{display:flex;flex-wrap:wrap;gap:8px 26px}
-.redes a{text-underline-offset:6px;text-decoration-thickness:2px}
-.redes a:hover{text-decoration:underline}
+.qf-cancha{--u:clamp(120px,17.4vw,268px);position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:clamp(320px,33vw,500px);margin-top:clamp(8px,2vw,28px)}
+.qf-gran{line-height:0;overflow:hidden;padding:0 clamp(16px,2vw,28px)}
+.qf-gran img{display:block;width:100%;height:auto;margin-bottom:-8.48%}
+.js .qf-gran img{transform:translateY(112%);transition:transform 1.5s cubic-bezier(.16,.9,.2,1)}
+.js .qf-cancha.on .qf-gran img{transform:none}
+.qf-stickers{position:absolute;inset:0;margin:0;padding:0;list-style:none;z-index:2;pointer-events:none}
+.qf-st{position:absolute;left:0;top:0;width:calc(var(--u)*var(--k,1));margin:0;list-style:none;pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab;transform-origin:50% 50%;will-change:transform;
+ filter:var(--st-sombra);transition:scale .35s cubic-bezier(.34,1.56,.64,1),filter .3s ease}
+.qf-st img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none}
+.js .qf-st{opacity:0}
+.js .qf-st.lista{opacity:1}
+.qf-st.agarrado{cursor:grabbing;scale:1.07;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25)) drop-shadow(0 18px 14px rgba(0,0,0,.4))}
+/* en páginas negras el borde negro de los stickers se pierde: se les pone el borde blanco de un sticker de verdad */
+:is(.f-portfolio,.f-recursos,.f-herramientas,.f-jueguitos,.f-juegos,body:not([class])) .qf-st{filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff)}
+:is(.f-portfolio,.f-recursos,.f-herramientas,.f-jueguitos,.f-juegos,body:not([class])) .qf-st.agarrado{filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 14px 16px rgba(11,117,244,.55))}
+.qf-hint{position:absolute;left:50%;top:clamp(34px,7vw,110px);translate:-50% 0;z-index:3;margin:0;pointer-events:none;font-family:var(--f);font-weight:400;font-style:normal;font-size:clamp(14px,1.2vw,17px);letter-spacing:.02em;line-height:1;white-space:nowrap;color:#fff;
+ opacity:0;transition:opacity .6s ease .5s}
+.qf-cancha.on .qf-hint{opacity:.5}
+.qf-cancha.toco .qf-hint{opacity:0;transition-delay:0s}
+.qf-fila{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px 28px;padding:20px clamp(16px,2vw,28px) 12px}
+@media(min-width:761px){.qf-fila{padding-left:max(clamp(16px,2vw,28px),72px)}}
+.qf-redes{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px clamp(20px,2.6vw,40px)}
+.qf-redes a{position:relative;display:inline-block;padding:.2em 0;font-family:var(--fh);font-weight:900;font-size:clamp(17px,1.6vw,22px);line-height:1.1;letter-spacing:-.01em;color:#fff;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:opacity .25s ease}
+.qf-redes a::after{content:"";position:absolute;left:0;right:0;bottom:-.05em;height:2px;border-radius:2px;background:currentColor;transform:scaleX(0);transform-origin:left center;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.qf-redes:hover a:not(:hover){opacity:.55}
+.qf-redes a:hover::after,.qf-redes a:focus-visible::after{transform:scaleX(1)}
+.qf-redes a:focus-visible{outline:2px solid #fff;outline-offset:6px;border-radius:2px}
+.qf-datos{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:12px 22px}
+.qf-subir{position:relative;display:inline-block;padding:.2em 0;border:0;border-radius:0;background:none;cursor:pointer;font-family:var(--fh);font-weight:900;font-style:normal;font-size:clamp(17px,1.6vw,22px);line-height:1.1;letter-spacing:-.01em;color:#fff;-webkit-tap-highlight-color:transparent}
+.qf-subir::after{content:"";position:absolute;left:0;right:0;bottom:-.05em;height:2px;border-radius:2px;background:currentColor;transform:scaleX(0);transform-origin:left center;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.qf-subir:hover::after,.qf-subir:focus-visible::after{transform:scaleX(1)}
+.qf-subir:focus-visible{outline:2px solid #fff;outline-offset:6px;border-radius:2px}
 .firma{background:none;color:rgba(255,255,255,.72);text-align:center;font-style:italic;font-weight:400;font-size:14px;padding:0 16px 22px}
 .firma a{color:inherit;text-decoration:underline;text-decoration-color:rgba(255,255,255,.35);text-underline-offset:3px;transition:text-decoration-color .2s}.firma a:hover,.firma a:focus-visible{text-decoration-color:#fff}
-@media(max-width:700px){.redes{gap:6px 18px;justify-content:center}}
+.firma{position:relative;z-index:3}
+@media(max-width:700px){
+ .qf-cancha{--u:clamp(104px,35vw,176px);height:clamp(290px,86vw,400px)}
+ .qf-st:nth-child(n+7){display:none}
+ .qf-fila{flex-direction:column;justify-content:center;gap:18px}
+ .qf-redes,.qf-datos{justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){
+ .js .qf-gran img{transition:none;transform:none}
+ 
+ .qf-st,.qf-redes a,.qf-redes a::after,.qf-subir,.qf-subir::after{transition:none!important}
+}
 
 /* texto solo para lectores de pantalla y buscadores */
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
