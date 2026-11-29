@@ -1,0 +1,4 @@
+/* HERO (inicio): con el aviso de cookies abierto, los botones (o todo el texto del hero en celu/tablet) suben por encima del aviso para no quedar tapados.
+   js/hero-cookies.js pone la altura del aviso en --ckh (0 cuando no hay aviso). Para volver atrás: sacá este archivo de css/bundles.json (b-index) y js/hero-cookies.js de index.html, y volvé a generar con scripts/build-css.py. */
+@media(min-width:901px){html body .hero .intro .acciones{translate:0 calc(var(--ckh,0px)*-1);transition:translate .45s cubic-bezier(.2,.8,.2,1)}}
+@media(max-width:900px){html body .hero .intro{transition:margin-bottom .45s cubic-bezier(.2,.8,.2,1);margin-bottom:var(--ckh,0px)!important}}

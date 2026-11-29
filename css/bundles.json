@@ -128,7 +128,8 @@
   "home-secciones.css",
   "home-mas.css",
   "home-responsive.css",
-  "hero-botones-luz.css"
+  "hero-botones-luz.css",
+  "hero-cookies.css"
  ],
  "b-juego": [
   "cookies.css"
