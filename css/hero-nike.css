@@ -33,11 +33,14 @@ html .hero::after{height:62%;background:linear-gradient(to top,rgba(2,8,22,.8),r
  html body .hero .intro .acciones{justify-self:end;flex-direction:row;flex-wrap:nowrap;margin:0}
 }
 
-/* celu: se mantiene el layout actual; la foto se encuadra en la persona */
+/* celu: se mantiene el layout actual, pero la foto se ve MÁS: en vez de estar recortada de cerca (solo cabeza y pecho, tapada por un
+   degradé muy oscuro) ocupa toda la parte de arriba, arriba del texto, y se ve la persona entera (de la gorra a las zapatillas).
+   El texto queda abajo sobre fondo oscuro, así no tapa la cara. Para ver más o menos foto: cambiá el 38% de "inset" (más = foto más baja). */
 @media(max-width:760px){
- html .hero::before{background-position:50% 24%}
- /* el degradé que oscurece la foto sube más: tapa la silla y deja el texto bien legible */
- html .hero::after{height:94%;background:linear-gradient(to top,rgba(2,8,22,.98) 0,rgba(2,8,22,.95) 40%,rgba(2,8,22,.78) 58%,rgba(2,8,22,.38) 76%,rgba(2,8,22,0) 100%)}
+ html .hero::before{inset:clamp(56px,13vw,70px) 0 38% 0;background-position:50% 42%;
+  -webkit-mask-image:linear-gradient(transparent,#000 16%,#000 74%,transparent);mask-image:linear-gradient(transparent,#000 16%,#000 74%,transparent)}
+ /* el degradé oscuro ahora solo sostiene el texto de abajo: más liviano y más bajo, así no tapa la foto */
+ html .hero::after{height:50%;background:linear-gradient(to top,rgba(2,8,22,.96) 0,rgba(2,8,22,.88) 46%,rgba(2,8,22,.4) 78%,rgba(2,8,22,0) 100%)}
 }
 
 /* ============================================================
