@@ -129,7 +129,10 @@
   "home-mas.css",
   "home-responsive.css",
   "hero-botones-luz.css",
-  "hero-cookies.css"
+  "hero-cookies.css",
+  "hero-sillon.css",
+  "hero-barrido.css",
+  "hero-fotos.css"
  ],
  "b-juego": [
   "cookies.css"

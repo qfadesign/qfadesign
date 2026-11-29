@@ -1,0 +1,40 @@
+/* ============================================================
+   HERO (inicio): fotos que cambian solas (js/hero-fotos.js). La capa .hf copia el lugar y la máscara de la foto fija (.hero::before), que se apaga cuando el script arranca.
+   Las fotos oscuras se corren hacia la derecha (--sx) para dejar el lado izquierdo libre para el texto; el borde izquierdo se funde con el fondo.
+   Va al final de todo a propósito. Para volver atrás: sacá este archivo de css/bundles.json (b-index), el <script src="js/hero-fotos.js"> de index.html y volvé a generar con scripts/build-css.py.
+   ============================================================ */
+html .hero.hf-on::before{display:none}
+html .hero .hf{position:absolute;inset:clamp(70px,13vw,210px) 0 0 0;z-index:0;overflow:visible;translate:0 var(--py,0px);animation:zoom 2.2s cubic-bezier(.16,.8,.2,1) both;will-change:translate,scale;
+ -webkit-mask-image:linear-gradient(transparent,#000 24%);mask-image:linear-gradient(transparent,#000 24%)}
+.hf-s{--z:var(--zd,1);position:absolute;inset:0;background-color:transparent;background-repeat:no-repeat;background-size:cover;background-position:var(--pd,50% 50%);opacity:0;transform-origin:var(--o,50% 50%);scale:var(--z);translate:var(--sx,0%) 0;filter:brightness(var(--br,1));
+ transition:opacity 1s ease-in-out,scale 0s 1s;/* al apagarse, la foto conserva su zoom hasta quedar invisible: así no "salta" */
+ -webkit-mask-image:var(--mk,linear-gradient(90deg,transparent 0,#000 30%));mask-image:var(--mk,linear-gradient(90deg,transparent 0,#000 30%));-webkit-mask-composite:source-in;mask-composite:intersect}
+.hf-s.on{opacity:1;scale:calc(var(--z)*1.05);transition:opacity 1s ease-in-out,scale 4.6s linear}
+/* puntitos para elegir la foto */
+.hf-pts{position:absolute;z-index:4;right:clamp(24px,3.6vw,64px);bottom:clamp(28px,6.4vh,72px);display:flex;gap:8px;align-items:center}
+.hf-pt{appearance:none;border:0;padding:0;width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.35);cursor:pointer;transition:width .35s cubic-bezier(.2,.8,.2,1),background .25s;position:relative}
+.hf-pt::after{content:"";position:absolute;inset:-10px -4px}
+.hf-pt:hover{background:rgba(255,255,255,.7)}
+.hf-pt[aria-current="true"]{width:26px;background:#fff}
+/* compu (horizontal): la foto cubre TODO el hero (antes arrancaba más abajo, quedaba corrida y dejaba un bloque vacío abajo del logo y a la izquierda).
+   Arriba se funde con el negro del logo; a la izquierda se oscurece apenas para que el texto se lea sin necesidad de dejar ese lado vacío. */
+@media(min-width:901px) and (min-aspect-ratio:1/1){
+ html .hero .hf{inset:0;-webkit-mask-image:linear-gradient(transparent 0,#000 clamp(120px,22vh,220px));mask-image:linear-gradient(transparent 0,#000 clamp(120px,22vh,220px))}
+ html .hero .hf::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(2,8,22,.6) 0,rgba(2,8,22,.3) 34%,rgba(2,8,22,0) 62%)}
+}
+/* pantallas de compu más "cuadradas" (4:3, 5:4): el logo gigante ocupa más alto y taparía la cara, así que la foto arranca justo debajo del logo */
+@media(min-width:901px) and (min-aspect-ratio:1/1) and (max-aspect-ratio:3/2){
+ html .hero .hf{inset:10.5vw 0 0 0;-webkit-mask-image:linear-gradient(transparent 0,#000 clamp(50px,9vh,90px));mask-image:linear-gradient(transparent 0,#000 clamp(50px,9vh,90px))}
+}
+@media(min-width:761px) and (max-width:900px){.hf-s{--z:var(--zt,1);background-position:var(--pt);translate:var(--sxt,0%) 0;-webkit-mask-image:none;mask-image:none}}
+/* tablet vertical (cualquier ancho): la foto se queda arriba, encima del texto, y se ve a la persona entera en vez de ampliada y cortada */
+@media(min-width:761px) and (max-aspect-ratio:1/1){
+ html .hero .hf{inset:clamp(70px,13vw,140px) 0 34% 0;-webkit-mask-image:linear-gradient(transparent,#000 16%,#000 72%,transparent);mask-image:linear-gradient(transparent,#000 16%,#000 72%,transparent)}
+ .hf-s{--z:var(--zt,1);background-position:var(--pt);translate:var(--sxt,0%) 0;-webkit-mask-image:none;mask-image:none}
+}
+@media(max-width:760px){
+ html .hero .hf{inset:clamp(56px,13vw,70px) 0 34% 0;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 72%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 72%,transparent)}
+ .hf-s{--z:var(--zm,1);background-position:var(--pm);translate:0 0;-webkit-mask-image:none;mask-image:none}
+ .hf-pts{right:50%;translate:50% 0;bottom:auto;top:calc(clamp(56px,13vw,70px) + 6px);display:none}
+}
+@media(prefers-reduced-motion:reduce){.hf-s,.hf-s.on{transition:opacity .3s}.hf-s.on{scale:var(--z)}}
