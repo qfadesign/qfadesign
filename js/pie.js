@@ -172,7 +172,7 @@
       M = m; construir(!reduce); listo = true;
       if (reduce) { items.forEach(it => it.el.classList.add('lista')); }
       if (cancha.classList.contains('on')) empezar();
-    }).catch(() => { const h = cancha.querySelector('.qf-hint'); if (h) h.remove(); });
+    }).catch(() => { console.warn('qfadesign · pie: no se pudo cargar ' + VENDOR + ' (la física de los stickers). Revisá que el archivo js/vendor/matter.min.js esté subido.'); const h = cancha.querySelector('.qf-hint'); if (h) h.remove(); });
   }
   if ('IntersectionObserver' in window) {
     new IntersectionObserver((en, o) => { if (en.some(x => x.isIntersecting)) { iniciar(); o.disconnect(); } }, { rootMargin: '900px 0px' }).observe(cancha);
