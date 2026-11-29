@@ -1,0 +1,73 @@
+/* ============================================================
+   HERO (inicio): TODO CENTRADO.
+   · Las fotos (js/hero-fotos.js) se acomodan solas para que tu CARA quede en el centro del hero, en compu, tablet y celu.
+   · El texto (titular, bajada y botones) va centrado, ABAJO, debajo de la cara, así nunca la tapa.
+   · Se saca la línea azul que subrayaba "Comunicación Visual."
+   Va al final de todo a propósito (después de hero-fotos.css): pisa lo anterior.
+   Para volver atrás: sacá este archivo de css/bundles.json (b-index), devolvé js/hero-fotos.js y css/home... anteriores, y volvé a generar con scripts/build-css.py.
+   ============================================================ */
+
+/* ---------- sin la línea azul bajo el titular ---------- */
+html body .hero .intro .titular .sub::after,html body .titular.tx-pre .sub::after,html body .titular.tx-go .sub::after{display:none!important;animation:none!important;content:none!important}
+
+/* ---------- fotos centradas en la cara ----------
+   Cada foto es una caja con la proporción de la imagen, pegada al centro del hero y corrida (--fx) para que la cara caiga justo en el medio.
+   Los bordes se funden con el fondo oscuro, así no se nota si la foto no llega a cubrir todo el ancho. */
+html .hero.hf-on{background-image:none}
+html .hero .hf .hf-s{inset:auto;top:var(--dt,0%);left:50%;height:var(--dh,100%);min-width:100%;aspect-ratio:var(--ar,1.78);
+ background-size:cover;background-position:50% var(--by,0%);
+ translate:calc(var(--fx,.5)*-100%) 0;
+ -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent 100%)}
+/* en tablet y celu la caja de la foto ya arranca debajo del logo: ocupa todo su alto */
+@media(max-width:900px),(max-aspect-ratio:1/1){html .hero .hf .hf-s{top:0;height:100%}}
+
+/* compu: la foto no arranca pegada al borde de arriba, así que también se funde ahí (si no, se notaría el corte) */
+@media(min-width:901px) and (min-aspect-ratio:1/1){
+ html .hero .hf .hf-s{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent 100%),linear-gradient(180deg,transparent 0,#000 16%);mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent 100%),linear-gradient(180deg,transparent 0,#000 16%);-webkit-mask-composite:source-in;mask-composite:intersect}
+}
+
+/* oscurecido: ahora abajo y al centro (donde está el texto), no a la izquierda */
+@media(min-width:761px){
+ html .hero::after{height:100%;background:linear-gradient(to top,rgba(2,8,22,.88) 0,rgba(2,8,22,.52) 30%,rgba(2,8,22,0) 58%)}
+ html body .hero .intro::before{inset:-110px -150px -60px -150px;background:radial-gradient(closest-side,rgba(2,8,22,.5),rgba(2,8,22,.24) 70%,rgba(2,8,22,0) 100%)}
+}
+@media(min-width:901px) and (min-aspect-ratio:1/1){html .hero .hf::after{display:none}}
+
+/* ---------- texto centrado ---------- */
+html body .hero .intro{align-items:center;text-align:center}
+html body .hero .intro .titular,html body .hero .intro .bajada{text-align:center}
+html body .hero .intro .bajada{margin-inline:auto}
+html body .hero .intro .acciones{align-self:center;justify-content:center}
+
+/* compu */
+@media(min-width:901px){
+ html body .hero .intro{align-self:center;width:min(900px,76vw);margin:auto auto 0;padding:0 0 clamp(26px,6.2vh,70px)}
+ html body .hero .intro .titular{font-size:clamp(30px,min(6.2cqw,7.4vh),68px);line-height:.96}
+ html body .hero .intro .bajada{max-width:46ch;font-size:clamp(15px,min(2.1cqw,2.8vh),21px)}
+ html body .hero .intro .acciones{align-self:center;justify-content:center}
+}
+@media(min-width:901px) and (max-width:1150px){
+ html body .hero .intro .titular{font-size:clamp(28px,min(6cqw,7vh),56px)}
+}
+
+/* tablet (761px a 900px) */
+@media(min-width:761px) and (max-width:900px){
+ html body .hero .intro{align-self:center;width:min(88vw,640px);margin:auto auto 0;padding:0 0 clamp(24px,4vh,44px)}
+ html body .hero .intro .titular{font-size:clamp(30px,8.2cqw,54px)}
+ html body .hero .intro .bajada{max-width:40ch}
+ html body .hero .intro .acciones{align-self:center;justify-content:center}
+}
+
+/* celu (hasta 760px) */
+@media(max-width:760px){
+ html body .hero .intro{align-items:center;text-align:center}
+ html body .hero .intro .titular,html body .hero .intro .bajada{text-align:center}
+ html body .hero .intro .bajada{margin-inline:auto}
+}
+
+/* aviso de cookies abierto (compu ancha): el texto se corre hacia la izquierda lo justo para no quedar tapado por el aviso, y vuelve al centro cuando se cierra.
+   js/hero-cookies.js pone en --ckw el ancho que ocupa el aviso (0 si no hay). 336px = lo que mide media línea del titular. */
+@media(min-width:1101px){
+ html body .hero .intro{translate:calc(max(0px,var(--ckw,0px) + min(336px,28.4vw) + 12px - 50vw)*-1) 0;transition:translate .45s cubic-bezier(.2,.8,.2,1)}
+ html body .hero .intro .acciones{translate:none}
+}

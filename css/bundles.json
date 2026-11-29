@@ -132,7 +132,8 @@
   "hero-cookies.css",
   "hero-sillon.css",
   "hero-barrido.css",
-  "hero-fotos.css"
+  "hero-fotos.css",
+  "hero-centrado.css"
  ],
  "b-juego": [
   "cookies.css"
