@@ -72,7 +72,7 @@ html body .lema.pre.medir .lw.k-n .lw-i,html body .lema.pre.medir .lw.k-c .lw-i{
 @supports (animation-timeline:view()){
  @media(min-width:761px) and (prefers-reduced-motion:no-preference){
   .lema-vis .lema-l{animation:lema-a linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
-  .lema-vis .lema-l:nth-child(2){animation-name:lema-b}
+  .lema-vis .lema-l:nth-child(even){animation-name:lema-b}
  }
 }
 @media(max-width:760px){
