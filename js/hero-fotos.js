@@ -9,7 +9,7 @@
   var FOTOS=[
     {src:'img/hero-silla.webp',cx:0.5,cy:0.18,ar:1.791,by:'0%',top:0.1,alto:0.92,origen:'50% 18%',alt:'Facundo sentado en una silla'},
     {src:'img/hero-sillon.webp',cx:0.76,cy:0.355,ar:1.8175,by:'0%',top:0,alto:1,origen:'76% 35.5%',alt:'Facundo sentado en un sillón azul, mirando hacia un costado'},
-    {src:'img/hero-valla.webp',cx:0.572,cy:0.13,ar:1.749,by:'0%',top:0.15,alto:0.92,brillo:0.8,alt:'Facundo sentado en una valla blanca, con el cielo azul detrás'}
+    {src:'img/hero-mano.webp',cx:0.38,cy:0.36,ar:1.7778,by:'0%',top:0,alto:1,origen:'38% 36%',alt:'Facundo en movimiento, con una mano extendida hacia la cámara y luz azul de fondo'}
   ];
 
 
