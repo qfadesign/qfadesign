@@ -71,3 +71,28 @@ html body .hero .intro .acciones{align-self:center;justify-content:center}
  html body .hero .intro{translate:calc(max(0px,var(--ckw,0px) + min(336px,28.4vw) + 12px - 50vw)*-1) 0;transition:translate .45s cubic-bezier(.2,.8,.2,1)}
  html body .hero .intro .acciones{translate:none}
 }
+
+/* ---------- titular en 2 renglones completos + bajada en azul ----------
+   Renglón 1: "Soy QFA, diseñador en" · renglón 2: "Comunicación Visual." (nunca se parten, tampoco en celu: la letra se mide con el ancho del bloque, cqw, para que entren).
+   La medida alcanza también para el arranque de la animación, donde el renglón 1 dice "Soy Facundo," (más largo, ~14,5 veces el tamaño de la letra).
+   El segundo texto (la bajada) va en azul, con una sombra oscura para que se lea sobre las fotos. */
+html body .hero .intro .titular,html body .hero .intro .titular .sub{white-space:nowrap;text-wrap:nowrap}
+html body .hero .intro .titular .sub{display:block}
+html body .titular.tx-pre .br-m{display:none!important}
+html body .hero .intro{--tf:min(6.8cqw,7.4vh,66px)}
+html body .hero .intro .titular{font-size:var(--tf);line-height:.98}
+@media(min-width:901px) and (max-width:1150px){html body .hero .intro{--tf:min(6.8cqw,7vh,56px)}}
+@media(min-width:761px) and (max-width:900px){html body .hero .intro{--tf:min(6.8cqw,54px)}}
+@media(max-width:760px){
+ html body .hero .intro{margin-inline:12px;padding-inline:6px}
+ html body .hero .intro{--tf:min(6.8cqw,7svh,38px)}
+ html body .hero .intro .titular{letter-spacing:-.02em;line-height:1}
+}
+
+/* ---------- celu: sin hueco entre la foto y el texto ----------
+   Antes la foto terminaba al 66% del alto y el texto quedaba abajo con un vacío en el medio.
+   Ahora la foto baja hasta el pie del hero (más grande) y se funde con el oscuro justo donde arranca el texto, que queda encima de la parte baja de la foto. */
+@media(max-width:760px){
+ html .hero .hf{inset:clamp(56px,13vw,70px) 0 0 0;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 56%,rgba(0,0,0,.35) 78%,transparent 100%);mask-image:linear-gradient(transparent,#000 12%,#000 56%,rgba(0,0,0,.35) 78%,transparent 100%)}
+ html .hero::after{height:58%;background:linear-gradient(to top,rgba(2,8,22,.96) 0,rgba(2,8,22,.8) 40%,rgba(2,8,22,.3) 75%,rgba(2,8,22,0) 100%)}
+}

@@ -7,9 +7,9 @@
    Para volver atrás: sacá este <script> de index.html y css/hero-fotos.css de css/bundles.json (b-index), y volvé a generar con scripts/build-css.py. */
 (function(){
   var FOTOS=[
-    {src:'img/hero-sillon.jpg',cx:0.765,cy:0.345,ar:1.817,by:'0%',top:0,alto:1,origen:'76.5% 34.5%',alt:'Facundo sentado en un sillón'},
-    {src:'img/hero-valla.jpg',cx:0.572,cy:0.13,ar:1.749,by:'0%',top:0.15,alto:0.92,brillo:0.8,alt:'Facundo sentado en una valla blanca, con el cielo azul detrás'},
-    {src:'img/hero-silla.jpg',cx:0.5,cy:0.18,ar:1.791,by:'0%',top:0.1,alto:0.92,alt:'Facundo sentado en una silla'}
+    {src:'img/hero-sillon-lampara.jpg',cx:0.6,cy:0.365,ar:1.792,by:'0%',top:0,alto:1,origen:'60% 36.5%',alt:'Facundo sentado en un sillón, con una lámpara de pie al lado'},
+    {src:'img/hero-silla.jpg',cx:0.5,cy:0.18,ar:1.791,by:'0%',top:0.1,alto:0.92,alt:'Facundo sentado en una silla'},
+    {src:'img/hero-valla.jpg',cx:0.572,cy:0.13,ar:1.749,by:'0%',top:0.15,alto:0.92,brillo:0.8,alt:'Facundo sentado en una valla blanca, con el cielo azul detrás'}
   ];
 
 

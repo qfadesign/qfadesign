@@ -1,5 +1,5 @@
 /* ============================================================
-   HERO (inicio): foto nueva (img/hero-sillon.jpg: Facundo sentado en el sillón, a la derecha, con todo el lado izquierdo oscuro).
+   HERO (inicio): foto nueva (img/hero-sillon-lampara.jpg: Facundo sentado en el sillón, a la derecha, con todo el lado izquierdo oscuro).
    · El texto pasa al lado izquierdo, en bloque: titular en 4 renglones, bajada y, DEBAJO, los dos botones en fila (antes iban en una columna a la derecha).
    · La persona queda libre a la derecha: el texto nunca pasa por encima de ella.
    · Va al final de todo a propósito (después de hero-nike.css, home-responsive.css y hero-cookies.css): pisa lo anterior.
@@ -7,7 +7,7 @@
    ============================================================ */
 
 /* la foto: la persona vive en el 55%–92% del ancho, por eso el recorte se ancla a la derecha */
-html .hero::before{background-image:url(../img/hero-sillon.jpg);background-position:82% 62%}
+html .hero::before{background-image:url(../img/hero-sillon-lampara.jpg);background-position:82% 62%}
 
 /* degradé oscuro: sostiene el texto de la izquierda y el pie del hero (la foto ya es oscura de ese lado) */
 html .hero::after{height:100%;background:
