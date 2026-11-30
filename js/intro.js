@@ -65,7 +65,7 @@
   const salida=t=>1-Math.pow(1-t,4),zoom=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
   let listo=false,t0=null,zs=null,libre=false,tw=null,pr=0;
   const ok=()=>{listo=true};
-  const foto=new Image();foto.onload=foto.onerror=()=>{(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(ok,ok)};foto.src='img/hero-silla.jpg';
+  const foto=new Image();foto.onload=foto.onerror=()=>{(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(ok,ok)};foto.src='img/hero-sillon.webp';
   if(foto.complete&&foto.naturalWidth)foto.onload();
   addEventListener('load',ok);setTimeout(ok,3000);
   const frame=now=>{

@@ -188,12 +188,13 @@
 
   Promise.all([fonts(), img(CONFIG.foto), img(CONFIG.logo)]).then(function (r) {
     var foto = r[1], logo = r[2];
+    var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches; // menos movimiento: sin brisa ni caída de entrada (la tarjeta se sigue pudiendo agarrar)
     var inst = window.Lanyard(host, {
       frontImage: frente(foto, logo), backImage: dorso(logo), strapImage: cinta(),
       imageFit: 'cover', cardColor: CONFIG.crema, orientation: 'portrait', finish: 'glossy',
       cornerRadius: 0.3, size: 0.6, anchor: 'center', strapLength: 0.5, strapColor: '#f9fbf2',
-      strapWidth: 0.65, metal: 'silver', gravity: 1, damping: 0.5, elasticity: 0.5, breeze: 0.5,
-      interactive: true, intro: true
+      strapWidth: 0.65, metal: 'silver', gravity: 1, damping: 0.5, elasticity: 0.5, breeze: rm ? 0 : 0.5,
+      interactive: true, intro: !rm
     });
     if (inst) window.__lanyard = inst;
   });

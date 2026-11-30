@@ -40,12 +40,15 @@ for p in htmls:
     elif len(t.group(1)) > 65: avisos.append(f"{rel}: título largo ({len(t.group(1))} caracteres)")
     if not d: errores.append(f"{rel}: falta meta description")
     elif not 70 <= len(d.group(1)) <= 165: avisos.append(f"{rel}: descripción de {len(d.group(1))} caracteres")
+    noindex = re.search(r'<meta name="robots" content="[^"]*noindex', s) is not None  # demos (miga-web): no se indexan, no necesitan canonical ni og:url
     can = re.search(r'<link rel="canonical" href="([^"]+)"', s)
     esperado = f"{dominio}/" if rel == "index.html" else f"{dominio}/{rel.removesuffix('.html')}"
-    if not can: errores.append(f"{rel}: falta canonical")
+    if noindex: pass
+    elif not can: errores.append(f"{rel}: falta canonical")
     elif can.group(1) != esperado: errores.append(f"{rel}: canonical {can.group(1)} (esperado {esperado})")
     if len(re.findall(r"<h1[\s>]", s)) != 1: errores.append(f"{rel}: debe tener exactamente un <h1>")
     for prop in ("og:title", "og:description", "og:image", "og:url", "twitter:card"):
+        if noindex and prop == "og:url": continue
         if f'"{prop}"' not in s: errores.append(f"{rel}: falta {prop}")
     og = re.search(r'property="og:image" content="([^"]+)"', s)
     if og and og.group(1).startswith(dominio):
