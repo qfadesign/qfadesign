@@ -26,14 +26,15 @@
   /* ---------- estilos ---------- */
   var css=
   '#nv{--nv-w:min(340px,calc(100vw - 58px));position:fixed;z-index:46;right:0;top:50%;display:flex;align-items:center;'+
-   'translate:var(--nv-x) -50%;--nv-x:calc(var(--nv-w) + 10px);transition:translate .55s cubic-bezier(.22,1,.36,1);'+
+   '--nv-y:-50%;--nv-x:calc(var(--nv-w) + 10px);translate:var(--nv-x) 0;transform:translateY(var(--nv-y));transition:translate .55s cubic-bezier(.22,1,.36,1),opacity .3s ease;'+
    'font-family:var(--f,system-ui,sans-serif);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}'+
   '#nv *{box-sizing:border-box}'+
   '#nv.nv-on{--nv-x:0px}'+
   '/* vidrio: mismo lenguaje que el contacto rápido y la barra (oscuro transparente con blur y detalles azules) */'+
   '#nv{--nv-vidrio:linear-gradient(180deg,rgba(8,40,92,.6),rgba(5,26,62,.44));--nv-borde:rgba(255,255,255,.2);--luz:90,170,255}'+
   '/* la pestaña */'+
-  '.nv-tab{all:unset;box-sizing:border-box;cursor:pointer;position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:46px;padding:18px 0;margin-right:10px;border-radius:16px 0 0 16px;border:1px solid var(--nv-borde);border-right-width:0;background:var(--nv-vidrio);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);color:#fff;box-shadow:0 10px 26px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.28);transition:transform .18s ease-out,color .25s,border-color .35s ease,box-shadow .45s ease,text-shadow .35s ease,border-radius .4s ease,padding .3s cubic-bezier(.34,1.56,.64,1)}'+
+  '.nv-tab{all:unset;box-sizing:border-box;cursor:pointer;position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:46px;padding:18px 0;margin-right:10px;border-radius:16px 0 0 16px;border:1px solid var(--nv-borde);border-right-width:0;background:var(--nv-vidrio);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);color:#fff;box-shadow:0 10px 26px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.28);transition:transform .18s ease-out,color .25s,border-color .35s ease,box-shadow .45s ease,text-shadow .35s ease,border-radius .4s ease,padding .3s cubic-bezier(.34,1.56,.64,1);animation:nv-nace .5s ease both}'+
+  '@keyframes nv-nace{from{opacity:0}}'+
   '#nv.nv-on .nv-tab{border-radius:16px;border-right-width:1px}'+
   '.nv-tab:focus-visible{outline:3px solid #fff;outline-offset:-5px}'+
   '.nv-tab span{writing-mode:vertical-rl;rotate:180deg;font:800 italic 17px/1 var(--fh,var(--f));letter-spacing:.02em;white-space:nowrap}'+
@@ -54,6 +55,13 @@
   '.nv-l a{position:relative;isolation:isolate;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);color:inherit;text-decoration:none;transition:transform .3s cubic-bezier(.34,1.56,.64,1),color .25s,border-color .35s ease,box-shadow .45s ease,text-shadow .35s ease}'+
   '.nv-l a:focus-visible{outline:2px solid #fff;outline-offset:2px}'+
   '.nv-l a:hover,.nv-l a:focus-visible{transform:translateX(-4px)}'+
+  '/* enlace a la página de novedades: discreto, solo texto con flecha (no es un botón como las filas) */'+
+  '.nv-mas{margin-top:8px;padding:0 4px}'+
+  '.nv-l .nv-mas a{display:inline-flex;align-items:center;gap:8px;padding:6px 2px;border:0;border-radius:0;background:none;box-shadow:none;font:600 14px/1.2 var(--f);color:rgba(255,255,255,.78);text-decoration:underline;text-decoration-color:rgba(255,255,255,.28);text-underline-offset:4px;transition:color .25s,text-decoration-color .25s}'+
+  '.nv-l .nv-mas a::before,.nv-l .nv-mas a::after{display:none}'+
+  '.nv-l .nv-mas .nv-a{width:14px;height:14px;opacity:.75;transition:translate .3s cubic-bezier(.34,1.56,.64,1),opacity .2s}'+
+  '.nv-l .nv-mas a:hover,.nv-l .nv-mas a:focus-visible,.nv-l .nv-mas a:active{transform:none;color:#fff;border-color:transparent;box-shadow:none;text-shadow:none;text-decoration-color:#5aaaff}'+
+  '.nv-l .nv-mas a:hover .nv-a,.nv-l .nv-mas a:focus-visible .nv-a{opacity:1;translate:4px 0}'+
   '.nv-n{font:900 italic 15px/1 var(--fh,var(--f));color:#5aaaff;min-width:1.4em;transition:color .22s}'+
   '.nv-l a:hover .nv-n,.nv-l a:focus-visible .nv-n{color:#fff}'+
   '.nv-t{display:block;font:700 16px/1.22 var(--f)}'+
@@ -76,8 +84,12 @@
   '@media(max-width:760px){.nv-tab{width:40px;padding:15px 0;gap:10px}.nv-tab span{font-size:15px}.nv-p{padding:16px 14px 14px}.nv-t{font-size:15px}}'+
   '@media(max-height:520px){.nv-p{max-height:88vh}}'+
   /* mientras está el aviso de cookies (abajo a la derecha) la pestaña sube y el panel se achica para no taparse */
-  'body:has(.ck.on) #nv{top:92px;translate:var(--nv-x) 0;align-items:flex-start}body:has(.ck.on) .nv-p{max-height:calc(100vh - 430px);max-height:calc(100dvh - 430px);min-height:190px}'+
-  '@media(prefers-reduced-motion:reduce){#nv,.nv-tab,.nv-tab svg,.nv-l a,.nv-a,.nv-x,.nv-tab::before,.nv-tab::after,.nv-x::before,.nv-x::after,.nv-l a::before,.nv-l a::after{transition-duration:.01s!important}}'+
+  'body:has(.ck.on) #nv{top:92px;--nv-y:0px;align-items:flex-start}body:has(.ck.on) .nv-p{max-height:calc(100vh - 430px);max-height:calc(100dvh - 430px);min-height:190px}'+
+  /* QUIETA al cambiar de página: la transición (shared.css) le aplica a todo lo que cuelga del <body> un desplazamiento, blur y fundido; acá se anula para que la pestaña no se corra ni "viaje" */
+  'html.sale #nv,html.vino #nv,html.t-in #nv,html.qst-in.t-in #nv{opacity:1!important;filter:none!important;translate:var(--nv-x) 0!important;transition:translate .55s cubic-bezier(.22,1,.36,1),opacity .3s ease!important}'+
+  /* con el menú del celu abierto se esconde sin moverse (y el panel, si estaba abierto, se cierra de golpe, sin deslizarse) */
+  'body:has(nav.abierto) #nv{opacity:0!important;visibility:hidden;pointer-events:none;transition:opacity .2s ease,visibility 0s .2s,translate 0s!important}'+
+  '@media(prefers-reduced-motion:reduce){.nv-tab{animation:none}#nv,.nv-tab,.nv-tab svg,.nv-l a,.nv-a,.nv-x,.nv-tab::before,.nv-tab::after,.nv-x::before,.nv-x::after,.nv-l a::before,.nv-l a::after{transition-duration:.01s!important}}'+
   '@media print{#nv{display:none}}';
   var st=document.createElement('style');st.id='nv-css';st.textContent=css;document.head.appendChild(st);
 
@@ -91,6 +103,11 @@
       '<span class="nv-sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">(se abre en una pestaña nueva)</span>'+
     '</a></li>';
   }).join('');
+  // botón al final de la lista: lleva a la página con cada novedad explicada (no aparece en esa misma página)
+  if(!/\/novedades\/?$/.test(location.pathname)){
+    filas+='<li class="nv-mas"><a href="/novedades"><span>Ver las novedades explicadas</span>'+
+      '<svg class="nv-a" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>';
+  }
   var el=document.createElement('aside');
   el.id='nv';el.setAttribute('aria-label','Novedades del diseño');
   el.innerHTML=

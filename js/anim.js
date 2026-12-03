@@ -4,7 +4,7 @@ document.documentElement.classList.add('js');
 (()=>{
   const root=document.documentElement;
   if(self!==top||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  const OSCURAS=['','index','portfolio','herramientas','jueguitos','recursos','pack-de-3','pack-de-4','pack-de-5','pack-after','pack-illustrator','qfatype','qfamotion','qfasubtitulos','qfatransition','qfasound','qfabrandboard','qfaexport','qfacolor','qfaphoto','ahorcado','adivina-el-color','adivina-la-tipografia']; // fondo base negro
+  const OSCURAS=['','index','portfolio','herramientas','jueguitos','recursos','novedades','pack-de-3','pack-de-4','pack-de-5','pack-after','pack-illustrator','qfatype','qfamotion','qfasubtitulos','qfatransition','qfasound','qfabrandboard','qfaexport','qfacolor','qfaphoto','ahorcado','adivina-el-color','adivina-la-tipografia']; // fondo base negro
   const AZULES=['acerca','contacto','404','proyecto-arbol','proyecto-bleko','proyecto-dulcemente','proyecto-miga','proyecto-ros','proyecto-trazo','proyecto-f1','calculadora-de-precios','generador-de-paletas','contraste-de-color','convertidor-de-imagenes','conversor-de-unidades','brief','comprimir-pdf','preparador-para-imprenta','generador-de-qr','simulador-de-publicaciones']; // fondo base azul
   const PJB={'proyecto-arbol':'#3a1a0a','proyecto-bleko':'#82301b','proyecto-dulcemente':'#7a1c40','proyecto-miga':'#0a4aa8','proyecto-ros':'#14073d','proyecto-trazo':'#0b6fd0','proyecto-f1':'#5a0710'}; // fondo de cada proyecto mientras cambia la página
   const MODO='velo'; // transición al entrar a una herramienta: 'velo' (el color aparece y se desvanece) · 'glow' (resplandor, sin tapar la pantalla) · 'circulo' (el color se expande desde donde tocaste)
