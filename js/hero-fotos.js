@@ -8,7 +8,7 @@
 (function(){
   var FOTOS=[
     {src:'img/hero-silla.webp',cx:0.5,cy:0.18,ar:1.791,by:'0%',top:0.1,alto:0.92,origen:'50% 18%',alt:'Facundo sentado en una silla'},
-    {src:'img/hero-sillon.webp',cx:0.76,cy:0.355,ar:1.8175,by:'0%',top:0,alto:1,origen:'76% 35.5%',alt:'Facundo sentado en un sillón azul, mirando hacia un costado'},
+    {src:'img/hero-oscuro.webp',cx:0.49,cy:0.35,ar:1.7778,by:'0%',top:0,alto:1,origen:'49% 35%',alt:'Facundo de perfil, con gorra y lentes, iluminado a contraluz'},
     {src:'img/hero-mano.webp',cx:0.38,cy:0.36,ar:1.7778,by:'0%',top:0,alto:1,origen:'38% 36%',alt:'Facundo en movimiento, con una mano extendida hacia la cámara y luz azul de fondo'}
   ];
 
@@ -30,7 +30,7 @@
     b.onclick=function(){ir(i,true)};pts.appendChild(b);puntos.push(b);
   });
   hero.insertBefore(caja,hero.firstChild);
-  if(FOTOS.length>1)hero.appendChild(pts);
+  /* sin puntitos: ya no se muestra cuántas fotos hay ni cuál es la actual */
   hero.classList.add('hf-on');
   void caja.offsetWidth; // para que el zoom lento de la primera foto arranque de verdad
   slides[0].classList.add('on');puntos[0].setAttribute('aria-current','true');
