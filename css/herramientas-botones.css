@@ -134,3 +134,4 @@ html body.f-herramientas .cp-bus-flota-b{border-radius:var(--hb-r);background:va
 /* botón "Descargar presupuesto en PDF" (b-peel): apagado = hueco; listo = blanco */
 html body.f-herramientas .cp-pdf .b-peel:disabled{background:transparent;color:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.28);opacity:1}
 html body.f-herramientas .cp-pdf .b-peel:not(:disabled){background:#fff;color:#0a0a0a}
+/* fix 2026-12-04: la opción elegida (aria-pressed / .on) siempre se llena con el color de la herramienta; la regla base la pisaba por especificidad */html body.f-herramientas :is(.chip,.br-op,.cp-mep-p):is([aria-pressed="true"],.on):not(#qf){background:var(--tc);color:#0a0a0a;border-color:var(--tc);transform:none}
