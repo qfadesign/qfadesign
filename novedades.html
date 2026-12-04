@@ -27,8 +27,8 @@
 .f-novedades .qf-st.agarrado{filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 14px 16px rgba(11,117,244,.55))}
 .nvg{display:grid;gap:clamp(18px,2.2vw,28px);grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));padding-bottom:clamp(24px,4vw,48px)}
 .nvg .nvc:first-child{grid-column:1/-1}
-.nvc{--c:#0b75f4;display:flex;flex-direction:column;gap:clamp(16px,1.8vw,22px);padding:clamp(14px,1.6vw,20px) clamp(14px,1.6vw,20px) clamp(20px,2.2vw,28px);border-radius:26px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.13);transition:translate .35s cubic-bezier(.2,.8,.2,1),border-color .35s,background .35s}
-.nvc:hover,.nvc:focus-within{translate:0 -3px;background:rgba(255,255,255,.055);border-color:color-mix(in srgb,var(--c) 65%,#fff 10%)}
+.nvc{display:flex;flex-direction:column;gap:clamp(16px,1.8vw,22px);padding:clamp(14px,1.6vw,20px) clamp(14px,1.6vw,20px) clamp(20px,2.2vw,28px);border-radius:26px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.13);transition:translate .35s cubic-bezier(.2,.8,.2,1),border-color .35s,background .35s}
+.nvc:hover,.nvc:focus-within{translate:0 -3px;background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.5)}
 .nvc-t{display:flex;flex-direction:column;gap:clamp(12px,1.3vw,16px);min-width:0;padding-inline:clamp(4px,.8vw,10px)}
 /* carrusel continuo de imágenes: se desliza sin parar y vuelve a empezar sin cortes */
 .nvc-sl{position:relative;aspect-ratio:3/2;border-radius:18px;overflow:hidden;background:#0d0d0d}
@@ -36,31 +36,30 @@
 .nvc-tr figure{flex:none;height:100%;margin:0 8px 0 0}
 .nvc-tr img{display:block;height:100%;width:auto;border-radius:12px}
 @keyframes nvtr{to{transform:translateX(-50%)}}
-.nvc-k{display:flex;align-items:center;gap:12px;margin:0;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.75}
-.nvc-k::before{content:"";flex:none;width:8px;height:8px;border-radius:99px;background:var(--c)}
-.nvc h2{margin:0;font:700 italic clamp(24px,2.4vw,31px)/1.1 var(--f);letter-spacing:-.01em;text-wrap:balance}
-.nvc-lead{margin:0;font-size:clamp(17px,1.35vw,19px);line-height:1.5;opacity:.92;max-width:34em}
+.nvc-k{margin:0;font-family:var(--fp);font-weight:500;font-size:12px;line-height:1.2;letter-spacing:.14em;text-transform:uppercase;font-variation-settings:"wdth" 125;opacity:.78}
+.nvc h2{margin:0;font-family:var(--fh);font-weight:900;font-style:normal;font-size:clamp(25px,2.5vw,33px);line-height:1.03;letter-spacing:-.035em;text-wrap:balance}
+.nvc-lead{margin:0;font-family:var(--f);font-weight:300;font-style:normal;font-size:clamp(18px,1.45vw,21px);line-height:1.38;letter-spacing:-.01em;opacity:.95;max-width:32em;text-wrap:pretty}
 .nvc-m{border-top:1px solid rgba(255,255,255,.14);border-bottom:1px solid rgba(255,255,255,.14)}
-.nvc-m summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 2px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;-webkit-tap-highlight-color:transparent}
+.nvc-m summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 2px;font-family:var(--fp);font-weight:500;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-variation-settings:"wdth" 125;-webkit-tap-highlight-color:transparent}
 .nvc-m summary::-webkit-details-marker{display:none}
 .nvc-m summary::after{content:"+";flex:none;font-size:20px;font-weight:300;line-height:1;letter-spacing:0;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .nvc-m[open] summary::after{transform:rotate(45deg)}
-.nvc-m summary:hover{color:var(--c)}
+.nvc-m summary:hover{opacity:.7}
 .nvc-m summary:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:6px}
 .nvc-m ul{list-style:none;margin:0;padding:2px 2px 14px;display:grid;gap:12px;animation:nvm .35s ease both}
-.nvc-m li{font-size:15px;line-height:1.5;opacity:.88;max-width:40em}
-.nvc-m li b{display:block;margin-bottom:1px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--c)}
-.nvc .nvc-d{margin:0 0 16px;padding:2px 0 2px 14px;border-left:2px solid var(--c);font-size:15px;line-height:1.5;opacity:.88;max-width:36em;animation:nvm .35s ease both}
-.nvc-d strong{display:block;margin-bottom:2px;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--c)}
+.nvc-m li{font-family:var(--f);font-weight:400;font-size:15px;line-height:1.5;opacity:.88;max-width:40em}
+.nvc-m li b{display:block;margin-bottom:2px;font-family:var(--fp);font-weight:600;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-variation-settings:"wdth" 125;opacity:.62}
+.nvc .nvc-d{margin:0 0 16px;padding:2px 0 2px 14px;border-left:1px solid rgba(255,255,255,.45);font-family:var(--f);font-weight:400;font-style:italic;font-size:15.5px;line-height:1.5;opacity:.9;max-width:36em;animation:nvm .35s ease both}
+.nvc-d strong{display:block;margin-bottom:3px;font-family:var(--fp);font-weight:600;font-style:normal;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-variation-settings:"wdth" 125;opacity:.62}
 @keyframes nvm{from{opacity:0;transform:translateY(-6px)}to{opacity:.88;transform:none}}
-.nvc-b{align-self:flex-start;display:inline-flex;align-items:center;gap:.5em;padding-bottom:3px;font-size:14px;font-weight:600;color:inherit;text-decoration:none;border-bottom:1px solid currentColor;transition:color .25s,gap .25s}
-.nvc-b:hover,.nvc-b:focus-visible{color:var(--c);gap:.8em}
+.nvc-b{align-self:flex-start;display:inline-flex;align-items:center;gap:.5em;padding-bottom:3px;font-family:var(--f);font-size:14.5px;font-weight:700;font-style:normal;color:inherit;text-decoration:none;border-bottom:1px solid currentColor;transition:opacity .25s,gap .25s}
+.nvc-b:hover,.nvc-b:focus-visible{opacity:.75;gap:.8em}
 .nvc-b svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (min-width:900px){
  .nvc:first-child{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);align-items:center;column-gap:clamp(28px,4.5vw,64px);padding:clamp(18px,2vw,26px)}
  .nvc:first-child .nvc-sl{aspect-ratio:1/1;border-radius:20px}
- .nvc:first-child h2{font-size:clamp(32px,3.4vw,46px);line-height:1.06}
- .nvc:first-child .nvc-lead{font-size:clamp(18px,1.5vw,21px)}
+ .nvc:first-child h2{font-size:clamp(36px,4.1vw,58px);line-height:1;letter-spacing:-.04em}
+ .nvc:first-child .nvc-lead{font-size:clamp(20px,1.7vw,25px)}
  .nvc:first-child .nvc-t{padding-inline:0 clamp(6px,1.5vw,20px)}
 }
 @media (prefers-reduced-motion:reduce){.nvc,.nvc-b{transition:none}.nvc-m ul,.nvc .nvc-d{animation:none}.nvc-m summary::after{transition:none}.nvc-tr{animation:none}.nvc-sl{overflow-x:auto}.nvc-tr figure[aria-hidden]{display:none}}
@@ -74,53 +73,53 @@
 <main id="contenido" tabindex="-1">
 <header class="ph"><h1>Novedades<span class="hueco">.</span></h1><p class="lead">Lo último que pasa en el mundo del diseño, con un poco más de contexto. Diciembre 2026.</p></header>
 <div class="nvg">
-<article class="nvc" style="--c:#34c6cf">
+<article class="nvc">
 <div class="nvc-sl" role="group" aria-label="Imágenes de la nota"><div class="nvc-tr"><figure><img src="img/novedades/pantone-1.webp" alt="Pote de pintura y dosificador de jabón en Aqua Splash sobre agua" width="1000" height="1000" decoding="async"></figure><figure><img src="img/novedades/pantone-2.webp" alt="Botellas de limpieza con etiquetas Pantone Aqua Splash" width="1000" height="1000" decoding="async"></figure><figure><img src="img/novedades/pantone-3.webp" alt="Toallitas desinfectantes sobre el agua, con una etiqueta Pantone Aqua Splash" width="1000" height="1000" decoding="async"></figure><figure aria-hidden="true"><img src="img/novedades/pantone-1.webp" alt="" width="1000" height="1000" decoding="async"></figure><figure aria-hidden="true"><img src="img/novedades/pantone-2.webp" alt="" width="1000" height="1000" decoding="async"></figure><figure aria-hidden="true"><img src="img/novedades/pantone-3.webp" alt="" width="1000" height="1000" decoding="async"></figure></div></div>
 <div class="nvc-t">
 <p class="nvc-k"><span>Color · pantone.com</span></p>
 <h2>Pantone elige Aqua Splash como el color de 2027</h2>
 <p class="nvc-lead">PANTONE 14-4812 Aqua Splash: un azul verdoso que remite al agua cristalina. Se anunció el 1 de diciembre.</p>
-<details class="nvc-m"><summary><span>Ver más detalles</span></summary><ul><li><b>Qué es</b> el PANTONE 14-4812 Aqua Splash, un azul verdoso que busca transmitir ganas de renovarse y refrescarse.</li><li><b>Contexto</b> el Pantone Color Institute elige un color del año desde 1999. Llega después del Cloud Dancer de 2026, un blanco que tuvo una recepción bastante fría.</li><li><b>La idea</b> Pantone lo presenta como un contrapunto a la cultura de las pantallas y la IA.</li><li><b>Colaboraciones</b> ya hay algunas, como un papel de edición limitada de GF Smith.</li></ul><p class="nvc-d"><strong>Para fijarte</strong><strong>Para fijarte</strong>es una tendencia, no una regla. Sirve para ver hacia dónde mira la industria y para pensar paletas más frescas y cercanas a lo natural.</p></details>
+<details class="nvc-m"><summary><span>Ver más detalles</span></summary><ul><li><b>Qué es</b> el PANTONE 14-4812 Aqua Splash, un azul verdoso que busca transmitir ganas de renovarse y refrescarse.</li><li><b>Contexto</b> el Pantone Color Institute elige un color del año desde 1999. Llega después del Cloud Dancer de 2026, un blanco que tuvo una recepción bastante fría.</li><li><b>La idea</b> Pantone lo presenta como un contrapunto a la cultura de las pantallas y la IA.</li><li><b>Colaboraciones</b> ya hay algunas, como un papel de edición limitada de GF Smith.</li></ul><p class="nvc-d"><strong>Para fijarte</strong>es una tendencia, no una regla. Sirve para ver hacia dónde mira la industria y para pensar paletas más frescas y cercanas a lo natural.</p></details>
 <a class="nvc-b" href="https://www.pantone.com/color-of-the-year/2027" target="_blank" rel="noopener noreferrer">Leer la nota original <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg><span class="nv-sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">(se abre en una pestaña nueva)</span></a>
 </div>
 </article>
-<article class="nvc" style="--c:#e0262d">
+<article class="nvc">
 <div class="nvc-sl" role="group" aria-label="Imágenes de la nota"><div class="nvc-tr"><figure><img src="img/novedades/makers-1.webp" alt="Botella de Maker’s Mark con flores y hojas hechas con cera roja" width="900" height="506" decoding="async"></figure><figure><img src="img/novedades/makers-2.webp" alt="Afiche de la receta Maker’s Mark Sour con letra manuscrita roja" width="818" height="900" decoding="async"></figure><figure><img src="img/novedades/makers-3.webp" alt="Cóctel Maker’s Mark con cáscara de limón y una varilla con gota de cera roja" width="818" height="900" decoding="async"></figure><figure aria-hidden="true"><img src="img/novedades/makers-1.webp" alt="" width="900" height="506" decoding="async"></figure><figure aria-hidden="true"><img src="img/novedades/makers-2.webp" alt="" width="818" height="900" decoding="async"></figure><figure aria-hidden="true"><img src="img/novedades/makers-3.webp" alt="" width="818" height="900" decoding="async"></figure></div></div>
 <div class="nvc-t">
 <p class="nvc-k"><span>Identidad · turnerduckworth.co.uk</span></p>
 <h2>Maker’s Mark rediseña su identidad con la cera roja de verdad</h2>
 <p class="nvc-lead">Turner Duckworth usó cera roja real para armar las marcas gráficas de la nueva identidad global del bourbon.</p>
-<details class="nvc-m"><summary><span>Ver más detalles</span></summary><ul><li><b>Cuándo</b> presentada el 17 de noviembre por Turner Duckworth Londres.</li><li><b>Cómo</b> en 2021 habían dibujado la gota de cera roja; ahora prensaron en cera real trigo, anillos de roble y plantas de Star Hill Farm, la destilería de Kentucky, y con eso armaron las marcas gráficas.</li><li><b>Tipografía</b> una propia, inspirada en la letra de Margie Samuels, cofundadora de la marca.</li><li><b>Despliegue</b> en distintos mercados durante 2027.</li></ul><p class="nvc-d"><strong>Para fijarte</strong><strong>Para fijarte</strong>un rasgo del producto (la cera roja, desde 1958) convertido en todo el sistema visual, con materiales reales y lo hecho a mano como idea central.</p></details>
+<details class="nvc-m"><summary><span>Ver más detalles</span></summary><ul><li><b>Cuándo</b> presentada el 17 de noviembre por Turner Duckworth Londres.</li><li><b>Cómo</b> en 2021 habían dibujado la gota de cera roja; ahora prensaron en cera real trigo, anillos de roble y plantas de Star Hill Farm, la destilería de Kentucky, y con eso armaron las marcas gráficas.</li><li><b>Tipografía</b> una propia, inspirada en la letra de Margie Samuels, cofundadora de la marca.</li><li><b>Despliegue</b> en distintos mercados durante 2027.</li></ul><p class="nvc-d"><strong>Para fijarte</strong>un rasgo del producto (la cera roja, desde 1958) convertido en todo el sistema visual, con materiales reales y lo hecho a mano como idea central.</p></details>
 <a class="nvc-b" href="https://turnerduckworth.co.uk/work/makers-mark/" target="_blank" rel="noopener noreferrer">Leer la nota original <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg><span class="nv-sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">(se abre en una pestaña nueva)</span></a>
 </div>
 </article>
-<article class="nvc" style="--c:#ff6a2a">
+<article class="nvc">
 <div class="nvc-sl" role="group" aria-label="Imágenes de la nota"><div class="nvc-tr"><figure><img src="img/novedades/pentagram-1.webp" alt="Dos afiches con las letras de la Design Doha Biennial en naranja sobre fondo bordó" width="900" height="506" decoding="async"></figure><figure><img src="img/novedades/pentagram-2.webp" alt="Llavero naranja con formas geométricas sobre fondo azul" width="720" height="900" decoding="async"></figure><figure><img src="img/novedades/pentagram-3.webp" alt="Afiche de la Design Doha Biennial en una pared de piedra" width="720" height="900" decoding="async"></figure><figure aria-hidden="true"><img src="img/novedades/pentagram-1.webp" alt="" width="900" height="506" decoding="async"></figure><figure aria-hidden="true"><img src="img/novedades/pentagram-2.webp" alt="" width="720" height="900" decoding="async"></figure><figure aria-hidden="true"><img src="img/novedades/pentagram-3.webp" alt="" width="720" height="900" decoding="async"></figure></div></div>
 <div class="nvc-t">
 <p class="nvc-k"><span>Identidad · pentagram.com</span></p>
 <h2>Pentagram diseña la identidad bilingüe de la Design Doha Biennial</h2>
 <p class="nvc-lead">Árabe e inglés conviven en una sola composición tipográfica. La bienal abrió el 5 de noviembre de 2026.</p>
-<details class="nvc-m"><summary><span>Ver más detalles</span></summary><ul><li><b>Quién</b> Samar Maakaroun y su equipo de Pentagram Londres.</li><li><b>Qué es</b> la segunda edición de la bienal, la plataforma de diseño más grande de la región árabe. Abrió el 5 de noviembre de 2026.</li><li><b>El sistema</b> letras que se estiran para conectar todo. Mantiene el azul de la primera edición y suma un naranja intenso y tonos más tradicionales.</li><li><b>Muestra principal</b> Arab Design Now, que tiene su propia versión del sistema.</li></ul><p class="nvc-d"><strong>Para fijarte</strong><strong>Para fijarte</strong>un caso muy útil para pensar tipografía multilingüe: que ninguna escritura quede como “la traducción” de la otra.</p></details>
+<details class="nvc-m"><summary><span>Ver más detalles</span></summary><ul><li><b>Quién</b> Samar Maakaroun y su equipo de Pentagram Londres.</li><li><b>Qué es</b> la segunda edición de la bienal, la plataforma de diseño más grande de la región árabe. Abrió el 5 de noviembre de 2026.</li><li><b>El sistema</b> letras que se estiran para conectar todo. Mantiene el azul de la primera edición y suma un naranja intenso y tonos más tradicionales.</li><li><b>Muestra principal</b> Arab Design Now, que tiene su propia versión del sistema.</li></ul><p class="nvc-d"><strong>Para fijarte</strong>un caso muy útil para pensar tipografía multilingüe: que ninguna escritura quede como “la traducción” de la otra.</p></details>
 <a class="nvc-b" href="https://www.pentagram.com/work/design-doha-biennial" target="_blank" rel="noopener noreferrer">Leer la nota original <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg><span class="nv-sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">(se abre en una pestaña nueva)</span></a>
 </div>
 </article>
-<article class="nvc" style="--c:#b6ff00;--ct:#06162e">
+<article class="nvc">
 <div class="nvc-sl" role="group" aria-label="Imágenes de la nota"><div class="nvc-tr"><figure><img src="img/novedades/tipografia-1.webp" alt="Muestra de la tipografía de Foundry Lineu en cuatro pesos, en verde sobre negro" width="640" height="800" decoding="async"></figure><figure><img src="img/novedades/tipografia-2.webp" alt="Pomo rosa de la marca URCA con tipografía de letras inclinadas" width="640" height="794" decoding="async"></figure><figure><img src="img/novedades/tipografia-3.webp" alt="Afiche de colores con titulares compuestos con tipografías nuevas" width="640" height="800" decoding="async"></figure><figure aria-hidden="true"><img src="img/novedades/tipografia-1.webp" alt="" width="640" height="800" decoding="async"></figure><figure aria-hidden="true"><img src="img/novedades/tipografia-2.webp" alt="" width="640" height="794" decoding="async"></figure><figure aria-hidden="true"><img src="img/novedades/tipografia-3.webp" alt="" width="640" height="800" decoding="async"></figure></div></div>
 <div class="nvc-t">
 <p class="nvc-k"><span>Tipografía · creativeboom.com</span></p>
 <h2>Las mejores tipografías nuevas de noviembre de 2026</h2>
 <p class="nvc-lead">Creative Boom reunió los lanzamientos del mes, con referencias que van de los tableros de salidas a las lentes ópticas.</p>
-<details class="nvc-m"><summary><span>Ver más detalles</span></summary><ul><li><b>Referencias</b> tableros de salidas, pantallas de matriz de puntos, la geometría de las lentes ópticas y el Río de Carmen Miranda.</li><li><b>Yestagon</b> de Typeland, inspirada en el brillo de esas pantallas.</li><li><b>Foundry Lineu</b> una familia basada en carteles de salidas, con cuatro pesos y sus itálicas.</li><li><b>MegaMegaTypeType</b> un índice curado de tipografías de fundiciones independientes.</li></ul><p class="nvc-d"><strong>Para fijarte</strong><strong>Para fijarte</strong>sirve de inspiración y para ver qué tendencias tipográficas vienen. Antes de usar cualquiera en un trabajo, revisá su licencia.</p></details>
+<details class="nvc-m"><summary><span>Ver más detalles</span></summary><ul><li><b>Referencias</b> tableros de salidas, pantallas de matriz de puntos, la geometría de las lentes ópticas y el Río de Carmen Miranda.</li><li><b>Yestagon</b> de Typeland, inspirada en el brillo de esas pantallas.</li><li><b>Foundry Lineu</b> una familia basada en carteles de salidas, con cuatro pesos y sus itálicas.</li><li><b>MegaMegaTypeType</b> un índice curado de tipografías de fundiciones independientes.</li></ul><p class="nvc-d"><strong>Para fijarte</strong>sirve de inspiración y para ver qué tendencias tipográficas vienen. Antes de usar cualquiera en un trabajo, revisá su licencia.</p></details>
 <a class="nvc-b" href="https://www.creativeboom.com/news/best-new-typefaces-november-2026/" target="_blank" rel="noopener noreferrer">Leer la nota original <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg><span class="nv-sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">(se abre en una pestaña nueva)</span></a>
 </div>
 </article>
-<article class="nvc" style="--c:#ffd000;--ct:#06162e">
+<article class="nvc">
 <div class="nvc-sl" role="group" aria-label="Imágenes de la nota"><div class="nvc-tr"><figure><img src="img/novedades/zero-1.webp" alt="Paisaje ilustrado del desierto con el título “Make CRM history”" width="900" height="506" decoding="async"></figure><figure><img src="img/novedades/zero-2.webp" alt="Martillo de piedra ilustrado de la serie “Extinct tools”" width="640" height="640" decoding="async"></figure><figure><img src="img/novedades/zero-3.webp" alt="Sitio web de Zero mostrado en una tablet sobre fondo amarillo" width="640" height="360" decoding="async"></figure><figure aria-hidden="true"><img src="img/novedades/zero-1.webp" alt="" width="900" height="506" decoding="async"></figure><figure aria-hidden="true"><img src="img/novedades/zero-2.webp" alt="" width="640" height="640" decoding="async"></figure><figure aria-hidden="true"><img src="img/novedades/zero-3.webp" alt="" width="640" height="360" decoding="async"></figure></div></div>
 <div class="nvc-t">
 <p class="nvc-k"><span>Branding · creativeboom.com</span></p>
 <h2>Verve presenta a Zero, la IA que deja al CRM en la Edad de Piedra</h2>
 <p class="nvc-lead">La agencia holandesa armó la marca de Zero, la IA que reemplaza al CRM, con la idea de un “evento de extinción” del software viejo.</p>
-<details class="nvc-m"><summary><span>Ver más detalles</span></summary><ul><li><b>Qué hace Zero</b> desarrolla software con IA para reemplazar los CRM tradicionales.</li><li><b>El concepto</b> el software viejo aparece como un paisaje prehistórico de tierra agrietada y herramientas fosilizadas; Zero, como una tecnología tan avanzada que casi no parece software.</li><li><b>El origen</b> nació en un museo de Helsinki, frente a una máquina de escribir convertida en fósil.</li><li><b>El sistema</b> un paisaje ilustrado a mano, dibujos de cueva y Zorb, un personaje con cara de matriz de puntos que expresa su ánimo con campos de fuerza hechos de inscripciones rupestres.</li></ul><p class="nvc-d"><strong>Para fijarte</strong><strong>Para fijarte</strong>muestra cómo diferenciarse entre marcas de IA todas parecidas: partir de una historia fuerte en lugar de la estética tecnológica de siempre.</p></details>
+<details class="nvc-m"><summary><span>Ver más detalles</span></summary><ul><li><b>Qué hace Zero</b> desarrolla software con IA para reemplazar los CRM tradicionales.</li><li><b>El concepto</b> el software viejo aparece como un paisaje prehistórico de tierra agrietada y herramientas fosilizadas; Zero, como una tecnología tan avanzada que casi no parece software.</li><li><b>El origen</b> nació en un museo de Helsinki, frente a una máquina de escribir convertida en fósil.</li><li><b>El sistema</b> un paisaje ilustrado a mano, dibujos de cueva y Zorb, un personaje con cara de matriz de puntos que expresa su ánimo con campos de fuerza hechos de inscripciones rupestres.</li></ul><p class="nvc-d"><strong>Para fijarte</strong>muestra cómo diferenciarse entre marcas de IA todas parecidas: partir de una historia fuerte en lugar de la estética tecnológica de siempre.</p></details>
 <a class="nvc-b" href="https://www.creativeboom.com/news/whats-the-answer-to-a-sea-of-lookalike-ai-brands-a-fossilised-typewriter-a-flight-delay-and-some-hand-drawn-cave-art-of-course/" target="_blank" rel="noopener noreferrer">Leer la nota original <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg><span class="nv-sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">(se abre en una pestaña nueva)</span></a>
 </div>
 </article>
