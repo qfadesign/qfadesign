@@ -1,0 +1,94 @@
+/* HOME · "Un poco de qfadesign" (js/sobre-historia.js): fotos que entran desde los costados + una frase de la web junto a cada una.
+   Para cambiar la distancia de entrada: 9vw (compu) y 14vw (celu). Sin JS o con "reducir movimiento" todo se ve ya armado (--e:1). */
+.sh{--e:1;position:relative;overflow-x:clip;padding:clamp(76px,9vw,132px) clamp(20px,4vw,48px) clamp(30px,5vw,70px)}
+.sh-in{max-width:1180px;margin:0 auto}
+.sh-head{--e:1;max-width:560px;margin:0 auto clamp(64px,9vw,128px)}
+.sh-head h2{font-family:var(--fh);font-weight:900;font-style:normal;text-transform:none;font-size:clamp(28px,3.3vw,48px);line-height:1;letter-spacing:-.03em}
+.sh-sub{margin-top:clamp(12px,1.4vw,18px);font-size:clamp(16px,1.5vw,21px);font-weight:700;color:rgba(255,255,255,.85)}
+
+.sh-b{--e:1;--p:0;--ar:4/5;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(16px,2vw,32px);align-items:center;margin:0 0 clamp(72px,11vw,160px)}
+.sh-b:last-child{margin-bottom:0}
+.sh-ph{grid-column:1/6;grid-row:1;margin:0;aspect-ratio:var(--ar);border-radius:26px;overflow:hidden;background:#050b18;will-change:clip-path,translate;
+ clip-path:inset(0 calc((1 - var(--e))*100%) 0 0 round 26px);translate:calc((1 - var(--e))*-9vw) 0}
+.sh-ph img{width:100%;height:100%;max-width:none;object-fit:cover;object-position:var(--op,50% 50%);scale:calc(1.22 - .12*var(--e));translate:0 calc(var(--p)*-4%)}
+.sh-tx{grid-column:7/12;grid-row:1;align-self:center;display:flex;flex-direction:column;align-items:flex-start;gap:clamp(12px,1.4vw,18px)}
+.sh-r .sh-ph{grid-column:8/13;clip-path:inset(0 0 0 calc((1 - var(--e))*100%) round 26px);translate:calc((1 - var(--e))*9vw) 0}
+.sh-r .sh-tx{grid-column:2/7}
+.sh-w .sh-ph{grid-column:1/8}.sh-w .sh-tx{grid-column:9/13}
+
+/* texto: cada línea aparece un poquito después de la anterior */
+.sh-tx>*,.sh-head>*{--k:clamp(0,calc((var(--e) - var(--d,0))*3),1);opacity:var(--k);translate:0 calc((1 - var(--k))*26px);margin:0}
+.sh-tx>:nth-child(2),.sh-head>:nth-child(2){--d:.15}.sh-tx>:nth-child(3){--d:.3}.sh-tx>:nth-child(4){--d:.45}
+.sh-tag{display:inline-block;padding:7px 15px 8px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:900 italic 13px/1 var(--fh);letter-spacing:.02em}
+.sh-fr{font-family:var(--fh);font-weight:900;font-size:clamp(23px,2.6vw,38px);line-height:1.08;letter-spacing:-.02em;text-wrap:balance;color:rgba(255,255,255,.58)}
+.sh-fr b{font-weight:900;color:#fff}
+.sh-sm{max-width:40ch;font-size:clamp(15px,1.25vw,18px);line-height:1.5;color:rgba(255,255,255,.78)}
+.sh-lk{display:flex;flex-wrap:wrap;gap:8px 22px}
+.sh-lk a{font:900 italic 16px/1.2 var(--fh);color:#fff;padding-bottom:3px;border-bottom:2px solid var(--azul);transition:border-color .25s}
+.sh-lk a:hover{border-bottom-color:#fff}
+
+@media(max-width:760px){
+ .sh{padding-top:clamp(64px,16vw,96px)}
+ .sh-b{display:block;margin-bottom:clamp(60px,16vw,96px)}
+ .sh-ph,.sh-w .sh-ph{width:86%;margin:0 auto 0 0;translate:calc((1 - var(--e))*-14vw) 0}
+ .sh-r .sh-ph{margin:0 0 0 auto;translate:calc((1 - var(--e))*14vw) 0}
+ .sh-w .sh-ph{width:100%;margin:0}
+ .sh-tx{margin-top:20px}
+}
+
+/* v2: más corto y flotando (fotos más chicas que entran girando un poco y flotan suave; solo una frase por foto) */
+.sh-head{margin-bottom:clamp(44px,6vw,80px)}
+.sh-b{margin-bottom:clamp(28px,5vw,64px)}
+.sh-ph{grid-column:2/6;animation:sh-fl 6s ease-in-out infinite alternate;
+ translate:calc((1 - var(--e))*-9vw) calc((1 - var(--e))*70px);rotate:calc((1 - var(--e))*-5deg)}
+.sh-r .sh-ph{grid-column:8/12;translate:calc((1 - var(--e))*9vw) calc((1 - var(--e))*70px);rotate:calc((1 - var(--e))*5deg);animation-duration:7.5s;animation-delay:-3s}
+.sh-w .sh-ph{grid-column:2/8;animation-duration:6.8s;animation-delay:-1.5s}.sh-w .sh-tx{grid-column:9/13}
+.sh-r .sh-tx{grid-column:2/7}
+.sh-fr{font-size:clamp(26px,3vw,44px)}
+@keyframes sh-fl{from{transform:translateY(-8px)}to{transform:translateY(10px)}}
+@media(max-width:760px){
+ .sh-ph,.sh-w .sh-ph{width:68%;translate:calc((1 - var(--e))*-14vw) calc((1 - var(--e))*50px)}
+ .sh-r .sh-ph{translate:calc((1 - var(--e))*14vw) calc((1 - var(--e))*50px)}
+ .sh-w .sh-ph{width:84%}
+ .sh-tx{margin-top:14px}
+}
+@media(prefers-reduced-motion:reduce){.sh-ph{animation:none}}
+
+/* v3: la foto de arriba lleva el título; las fotos llegan flotando (más lento y de más lejos) y quedan en movimiento suave */
+.sh{padding-top:clamp(96px,11vw,150px)}
+.sh-tx h2{font-family:var(--fh);font-weight:900;font-style:normal;text-transform:none;font-size:clamp(30px,3.8vw,54px);line-height:1;letter-spacing:-.03em}
+.sh-ph{translate:calc((1 - var(--e))*-11vw) calc((1 - var(--e))*120px);rotate:calc((1 - var(--e))*-7deg);animation:sh-fl 7s ease-in-out infinite alternate}
+.sh-r .sh-ph{translate:calc((1 - var(--e))*11vw) calc((1 - var(--e))*120px);rotate:calc((1 - var(--e))*7deg)}
+@keyframes sh-fl{from{transform:translateY(-10px) rotate(-.7deg)}to{transform:translateY(12px) rotate(.8deg)}}
+@media(max-width:760px){.sh-ph{translate:calc((1 - var(--e))*-16vw) calc((1 - var(--e))*80px)}.sh-r .sh-ph{translate:calc((1 - var(--e))*16vw) calc((1 - var(--e))*80px)}}
+
+/* v4: las fotos aparecen flotando (se funden y suben a la deriva, sin cortina) y después siguen moviéndose despacio, cada una distinta */
+.sh-ph,.sh-r .sh-ph{clip-path:none;opacity:clamp(0,calc(var(--e)*1.7),1);
+ translate:calc((1 - var(--e))*-8vw) calc((1 - var(--e))*150px);rotate:calc((1 - var(--e))*-6deg);scale:calc(.9 + .1*var(--e));
+ animation:sh-fl 6.5s ease-in-out infinite alternate}
+.sh-r .sh-ph{translate:calc((1 - var(--e))*8vw) calc((1 - var(--e))*150px);rotate:calc((1 - var(--e))*6deg);animation-duration:8s;animation-delay:-3s;animation-direction:alternate-reverse}
+.sh-b:nth-of-type(3) .sh-ph{animation-duration:7.2s;animation-delay:-1.5s}
+@keyframes sh-fl{0%{transform:translate(-7px,-14px) rotate(-1.3deg)}50%{transform:translate(9px,3px) rotate(.9deg)}100%{transform:translate(-3px,16px) rotate(-.5deg)}}
+@media(max-width:760px){.sh-ph{translate:calc((1 - var(--e))*-12vw) calc((1 - var(--e))*90px)}.sh-r .sh-ph{translate:calc((1 - var(--e))*12vw) calc((1 - var(--e))*90px)}}
+
+/* v5: una sola foto viaja entre bloques (js/sobre-historia.js); las fotos de cada bloque quedan como "lugares" invisibles */
+.sh-in{position:relative}
+.sh-tx{position:relative;z-index:3}
+.sh-fly{position:absolute;left:0;top:0;z-index:2;pointer-events:none;will-change:transform,width,height}
+.sh-fly-i{position:relative;width:100%;height:100%;border-radius:26px;overflow:hidden;background:#050b18;opacity:clamp(0,calc(var(--e,0)*1.7),1);
+ translate:calc((1 - var(--e,0))*-8vw) calc((1 - var(--e,0))*150px);rotate:calc((1 - var(--e,0))*-6deg);scale:calc(.9 + .1*var(--e,0));animation:sh-fl 6.5s ease-in-out infinite alternate}
+.sh-fly-i img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:var(--op,50% 50%);opacity:0}
+.sh.sh-fly-on .sh-ph,.sh.sh-fly-on .sh-r .sh-ph{opacity:0;animation:none;translate:none;rotate:none;scale:none}
+
+/* v6 celu: la foto viajera se ve prolija en pantallas chicas (recorte redondeado estable en Safari, flote más suave, textos legibles cuando la foto pasa por detrás) */
+.sh-fly{-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.sh-fly-i{isolation:isolate;-webkit-mask-image:-webkit-radial-gradient(#fff,#000)}
+@keyframes sh-fm{0%{transform:translate(-3px,-7px) rotate(-.6deg)}50%{transform:translate(4px,2px) rotate(.5deg)}100%{transform:translate(-2px,8px) rotate(-.3deg)}}
+@media(max-width:760px){
+ .sh-fly-i{border-radius:22px;animation-name:sh-fm}
+ .sh-fr{text-shadow:0 2px 14px rgba(0,0,0,.65)}
+ .sh-fr{font-size:clamp(24px,7vw,32px)}
+ .sh-tx h2{font-size:clamp(28px,8.4vw,38px)}
+ .sh-sub{font-size:clamp(15px,4.2vw,18px)}
+ .sh-b{margin-bottom:clamp(44px,13vw,72px)}
+}

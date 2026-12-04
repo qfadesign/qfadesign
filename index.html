@@ -136,10 +136,10 @@ body .btn.claro.btn.btn:hover,body .btn.claro.btn.btn:focus-visible,body .btn.ne
 }
 @media(prefers-reduced-motion:reduce){.pista{animation:none}html{scroll-behavior:auto}}
 </style>
-<link rel="stylesheet" href="css/b-index.css?v=20261130a">
+<link rel="stylesheet" href="css/b-index.css?v=20261204g">
 <script src="js/intro.js?v=20261130a"></script>
 <script src="js/anim.js"></script>
-<script src="js/sobre-fotos.js" defer></script><script src="js/carrusel.js" defer></script>
+<script src="js/sobre-historia.js?v=20261204g" defer></script><script src="js/carrusel.js" defer></script>
 <script src="js/mouse-stickers.js" defer></script><script src="js/cursor.js" defer></script>
 <script src="js/nav-burbuja.js" defer></script><script src="js/contacto-rapido.js" defer></script><script src="js/novedades.js?v=20261203c" defer></script>
 <script src="js/musica.js" defer></script><script src="js/home-fx.js" defer></script><script src="js/lema.js" defer></script><script type="speculationrules">{"prefetch":[{"source":"document","where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
@@ -169,17 +169,25 @@ body .btn.claro.btn.btn:hover,body .btn.claro.btn.btn:focus-visible,body .btn.ne
 </div>
 
 <main id="contenido" tabindex="-1" class="cuerpo">
- <section class="sobre" id="acerca" style="--n:5">
-  <div class="so-in">
-   <div class="txt">
-   <h2>Un poco de qfadesign</h2>
-   <p class="sub">Un espacio para pensar, hacer y compartir diseño.</p>
-   <p>Soy Facundo, y qfadesign es mi marca personal: mi identidad profesional y un lugar para compartir procesos, decisiones y referencias del diseño.</p>
-  </div>
-   <div class="so-col">
-    <div class="so-ph" id="so-fotos"><img class="f on" src="img/perfil.webp" alt="Retrato de Facundo con los ojos cerrados sobre fondo azul" loading="lazy" decoding="async" width="1000" height="1000"><img class="f" src="img/sobre-pose.webp" alt="Facundo apoyado contra una pared, con gorra y buzo azul" loading="lazy" decoding="async" width="1100" height="1473" style="--op:50% 30%"><img class="f" src="img/perfil-de-costado.webp" alt="Facundo de perfil mirando hacia arriba sobre fondo blanco" loading="lazy" decoding="async" width="1000" height="1369" style="--op:50% 40%"><img class="f" src="img/sobre-sillon.webp" alt="Facundo recostado en un sillón tirando un celular al aire" loading="lazy" decoding="async" width="1100" height="1473" style="--op:60% 60%"><img class="f" src="img/sobre-mano.webp" alt="Mano de Facundo iluminada en la oscuridad" loading="lazy" decoding="async" width="1400" height="788" style="--op:30% 50%"></div>
-   </div>
-  </div>
+ <section class="sh" id="acerca" aria-labelledby="sh-t">
+ <div class="sh-in">
+  <article class="sh-b" data-sh style="--ar:1/1.1">
+   <figure class="sh-ph"><img src="img/perfil.webp" alt="Retrato de Facundo con los ojos cerrados sobre fondo azul" loading="lazy" decoding="async" width="1000" height="1000" style="--op:50% 50%"></figure>
+   <div class="sh-tx"><h2 id="sh-t">Un poco de qfadesign</h2><p class="sh-sub">Un espacio para pensar, hacer y compartir diseño.</p></div>
+  </article>
+  <article class="sh-b sh-r" data-sh style="--ar:4/5">
+   <figure class="sh-ph"><img src="img/sobre-pose.webp" alt="Facundo apoyado contra una pared, con gorra y buzo azul" loading="lazy" decoding="async" width="1100" height="1473" style="--op:50% 30%"></figure>
+   <div class="sh-tx"><p class="sh-fr">Me gusta transformar <b>ideas</b> en imágenes, marcas y piezas.</p></div>
+  </article>
+  <article class="sh-b" data-sh style="--ar:4/5">
+   <figure class="sh-ph"><img src="img/perfil-de-costado.webp" alt="Facundo de perfil mirando hacia arriba sobre fondo blanco" loading="lazy" decoding="async" width="1000" height="1369" style="--op:50% 40%"></figure>
+   <div class="sh-tx"><p class="sh-fr">Que <b>comuniquen</b> de verdad.</p></div>
+  </article>
+  <article class="sh-b sh-r" data-sh style="--ar:4/5">
+   <figure class="sh-ph"><img src="img/sobre-sillon.webp" alt="Facundo recostado en un sillón tirando un celular al aire" loading="lazy" decoding="async" width="1100" height="1473" style="--op:60% 60%"></figure>
+   <div class="sh-tx"><p class="sh-fr"><b>qfadesign</b> es mi marca personal.</p></div>
+  </article>
+ </div>
  </section>
  <p class="lema" id="herramientas">Acá vas a encontrar proyectos,<br class="lema-br"> recursos y algunas cosas para jugar.<br class="lema-br"> Ojalá algo te inspire o te ayude<br class="lema-br"> a mirar lo cotidiano de otra manera.</p>
 
