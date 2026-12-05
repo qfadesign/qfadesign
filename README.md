@@ -87,7 +87,7 @@ css/texto-cromado.css      Estilos de la herramienta
 - **Google Fonts:** el buscador carga la tipografía desde `fonts.googleapis.com` solo cuando se elige (y una vista previa mínima de cada resultado). La lista base está en `js/google-fonts-lista.js`; si el navegador llega a `fonts.google.com`, se reemplaza por la lista completa. Cualquier tipografía que no aparezca se puede probar escribiendo su nombre exacto.
 - **Agregar o quitar tipografías de la lista base:** editá el texto de `window.GF_LISTA` (formato `Nombre:categoría`, separado por `|`; d display, s sans, f serif, h manuscrita, m mono). Las destacadas que se ven al abrir el buscador son `FEAT`, en `js/texto-cromado.js`.
 
-## Limpiador de metadatos: C2PA, XMP, EXIF e IPTC
+## Limpiar etiquetas de ia: C2PA, XMP, EXIF e IPTC
 
 La herramienta `herramienta/limpiador-de-metadatos.html` borra los metadatos de imágenes **JPG, PNG y WebP** sin volver a comprimirlas: solo saca bloques de datos del archivo y copia el resto byte a byte, por eso los píxeles quedan idénticos. Todo corre en el navegador.
 
@@ -99,7 +99,8 @@ css/limpiador-de-metadatos.css   Color de la herramienta (--tc) y etiquetas
 - **Qué borra:** C2PA / Content Credentials (JPG: APP11; PNG: chunk `caBX`; WebP: chunk `C2PA`), XMP, EXIF (incluye GPS y Software), IPTC / Photoshop, comentarios, textos de PNG (`tEXt`, `zTXt`, `iTXt`: por ejemplo los prompts de Stable Diffusion o ComfyUI), fecha de PNG y bloques desconocidos.
 - **Qué conserva (siempre):** el perfil de color (ICC) y la orientación (se deja un EXIF mínimo de 26 bytes con solo la orientación, para que la imagen no se gire).
 - **Qué NO hace:** no toca los píxeles, así que no quita marcas de agua invisibles que estén dentro de la imagen (tipo SynthID).
-- **Cómo se usa:** al subir imágenes dice "Se detectó IA" o "No se detectó IA" (IPTC `trainedAlgorithmicMedia`, C2PA, Software, prompts). Si hay IA aparece un único botón "Limpiar" (solo limpia las imágenes con IA). Al terminar dice qué se limpió en cada una y vuelve a analizar el archivo nuevo para comprobar que no quedó nada.
+- **Cómo se usa:** al subir imágenes dice "Se detectó IA" o "No se detectó IA" (IPTC `trainedAlgorithmicMedia`, C2PA, Software, prompts). El resultado se ve en un cartel grande: rojo con "Se detectó IA" o verde con "No se detectó IA" (y cada imagen lleva su propia etiqueta de color). Si hay IA aparece un único botón "Limpiar etiquetas de ia" (solo limpia las imágenes con IA). Al terminar dice qué se limpió en cada una y vuelve a analizar el archivo nuevo para comprobar que no quedó nada.
+- **Borrar en todo momento (seguridad):** cada imagen y cada resultado tienen un botón "Quitar", y hay un botón "Borrar todas las imágenes" siempre visible. Al borrar se liberan los archivos de la memoria del navegador (miniaturas y enlaces de descarga incluidos) y se corta cualquier análisis o limpieza que esté en curso.
 - **Agregar marcas de IA a la detección:** editá la lista `IA` al principio de `js/limpiador-de-metadatos.js` (expresión regular + etiqueta).
 
 ## Calculadora de precios: PDF y referencias

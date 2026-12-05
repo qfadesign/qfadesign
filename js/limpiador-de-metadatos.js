@@ -1,4 +1,4 @@
-/* qfadesign · Limpiador de metadatos (Herramientas)
+/* qfadesign · Limpiar etiquetas de ia (Herramientas)
    Borra C2PA (Content Credentials), XMP, EXIF, IPTC y textos incrustados de JPG, PNG y WebP.
    NO vuelve a comprimir ni a dibujar la imagen: solo se sacan bloques de datos del archivo y el resto se copia byte a byte,
    por eso los píxeles quedan idénticos. Todo corre en el dispositivo (no se sube nada).
@@ -277,8 +277,8 @@
   if (typeof document === 'undefined' || !document.getElementById('lmFile')) return;
   var $ = function (id) { return document.getElementById(id); };
   var MAX_N = 40, MAX_B = 60 * 1048576, OP = { icc: true, orientacion: true }; /* siempre se conservan el perfil de color y la orientación */
-  var items = [], salida = [], urls = [];
-  var el = { drop: $('lmDrop'), file: $('lmFile'), lista: $('lmLista'), ver: $('lmVeredicto'), acc: $('lmAcc'), go: $('lmGo'), msg: $('lmMsg'), sal: $('lmSalidaBox'), salLista: $('lmSalida'), zip: $('lmZip'), res: $('lmRes') };
+  var items = [], salida = [], urls = [], gen = 0; /* gen: cada "borrar" o carga nueva lo sube y corta lo que estaba en curso */
+  var el = { drop: $('lmDrop'), file: $('lmFile'), lista: $('lmLista'), ver: $('lmVeredicto'), acc: $('lmAcc'), go: $('lmGo'), msg: $('lmMsg'), sal: $('lmSalidaBox'), salLista: $('lmSalida'), zip: $('lmZip'), res: $('lmRes'), borrar: $('lmBorrar'), borrarBox: $('lmBorrarBox'), estado: $('lmEstado') };
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function peso(b) {
@@ -289,35 +289,50 @@
   function aviso(t) { el.msg.hidden = !t; el.msg.textContent = t || ''; }
   function mime(f) { return f === 'png' ? 'image/png' : f === 'webp' ? 'image/webp' : 'image/jpeg'; }
   function soltarUrls() { urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; }
+  function soltarUrl(u) { if (!u) return; URL.revokeObjectURL(u); var k = urls.indexOf(u); if (k >= 0) urls.splice(k, 1); }
+  function anunciar(t) { el.estado.textContent = ''; setTimeout(function () { el.estado.textContent = t; }, 30); }
+  function botonQuitar(attr, i, nombre) { return '<span class="cv-b"><button class="lm-x" type="button" ' + attr + '="' + i + '" aria-label="Quitar ' + esc(nombre) + '">Quitar</button></span>'; }
+  /* Borra TODO lo cargado: imágenes en memoria, miniaturas, resultados y enlaces de descarga. Corta también lo que esté procesándose. */
+  function borrarTodo() {
+    gen++; soltarUrls(); items = []; salida = [];
+    el.lista.innerHTML = ''; el.salLista.innerHTML = ''; el.sal.hidden = true; el.zip.hidden = true;
+    el.ver.hidden = true; el.ver.innerHTML = ''; el.acc.hidden = true; el.go.disabled = true; el.go.textContent = 'Limpiar etiquetas de ia';
+    el.borrarBox.hidden = true; aviso(''); anunciar('Se borraron todas las imágenes de este navegador.');
+  }
   function conIA(it) { return !it.error && it.r.ia.length > 0; }
+  var IC_IA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 22 20.5H2L12 3.2Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 10v5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="17.8" r="1.5" fill="currentColor"/></svg>', IC_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="m7.6 12.3 3 3 5.9-6.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function banner(nodo, tipo, titulo, sub) { /* tipo: 'ia' (rojo) o 'no' (verde) */
+    nodo.className = 'lm-ver ' + tipo; nodo.hidden = false;
+    nodo.innerHTML = '<span class="lm-vi">' + (tipo === 'ia' ? IC_IA : IC_OK) + '</span><span class="lm-vt"><strong>' + esc(titulo) + '</strong>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>';
+  }
 
   function pintarLista() {
     var h = '', buenos = items.filter(function (x) { return !x.error; }), ia = items.filter(conIA);
-    items.forEach(function (it) {
-      if (it.error) { h += '<li class="cv-it err"><span class="cv-th pd-ext" aria-hidden="true">!</span><p class="cv-n">' + esc(it.nombre) + '</p><p class="cv-m">' + esc(it.error) + '</p></li>'; return; }
-      var estado = conIA(it) ? '<span class="lm-t ia">Se detectó IA</span><span class="lm-ia">' + it.r.ia.map(esc).join(' · ') + '</span>' : '<span class="lm-t">No se detectó IA</span>';
-      h += '<li class="cv-it"><img class="cv-th" src="' + it.miniatura + '" alt=""><p class="cv-n">' + esc(it.nombre) + '</p><p class="cv-m">' + peso(it.bytes.length) + ' · ' + it.r.fmt.toUpperCase() + '<span class="lm-tags">' + estado + '</span></p></li>';
+    items.forEach(function (it, n) {
+      if (it.error) { h += '<li class="cv-it err"><span class="cv-th pd-ext" aria-hidden="true">!</span><p class="cv-n">' + esc(it.nombre) + '</p><p class="cv-m">' + esc(it.error) + '</p>' + botonQuitar('data-q', n, it.nombre) + '</li>'; return; }
+      var si = conIA(it), estado = si ? '<span class="lm-t ia">' + IC_IA + 'Se detectó IA</span><span class="lm-ia">' + it.r.ia.map(esc).join(' · ') + '</span>' : '<span class="lm-t no">' + IC_OK + 'No se detectó IA</span>';
+      h += '<li class="cv-it ' + (si ? 'lm-si' : 'lm-no') + '"><img class="cv-th" src="' + it.miniatura + '" alt=""><p class="cv-n">' + esc(it.nombre) + '</p><p class="cv-m">' + peso(it.bytes.length) + ' · ' + it.r.fmt.toUpperCase() + '<span class="lm-tags">' + estado + '</span></p>' + botonQuitar('data-q', n, it.nombre) + '</li>';
     });
-    el.lista.innerHTML = h;
-    var v = '';
+    el.lista.innerHTML = h; el.borrarBox.hidden = !items.length;
     if (buenos.length) {
-      if (buenos.length === 1) v = ia.length ? 'Se detectó IA en esta imagen.' : 'No se detectó IA en esta imagen.';
-      else if (!ia.length) v = 'No se detectó IA en ninguna de las ' + buenos.length + ' imágenes.';
-      else if (ia.length === buenos.length) v = 'Se detectó IA en las ' + buenos.length + ' imágenes.';
-      else v = 'Se detectó IA en ' + ia.length + ' de ' + buenos.length + ' imágenes.';
-    }
-    el.ver.textContent = v; el.ver.hidden = !v;
-    el.ver.className = 'lm-ver' + (ia.length ? ' ia' : '');
+      var n = buenos.length, t, sub;
+      if (!ia.length) { t = n === 1 ? 'No se detectó IA' : 'No se detectó IA en ninguna imagen'; sub = n === 1 ? 'Esta imagen no tiene etiquetas de IA: no hace falta limpiarla.' : 'Revisamos ' + n + ' imágenes y ninguna tiene etiquetas de IA.'; banner(el.ver, 'no', t, sub); }
+      else {
+        t = n === 1 ? 'Se detectó IA' : ia.length === n ? 'Se detectó IA en las ' + n + ' imágenes' : 'Se detectó IA en ' + ia.length + ' de ' + n + ' imágenes';
+        sub = n === 1 ? 'Esta imagen tiene etiquetas de IA. Tocá el botón para borrarlas.' : 'Las que tienen IA están marcadas. Las demás no se tocan.';
+        banner(el.ver, 'ia', t, sub);
+      }
+    } else { el.ver.hidden = true; }
     el.acc.hidden = !ia.length;
     el.go.disabled = !ia.length;
-    el.go.textContent = ia.length > 1 ? 'Limpiar ' + ia.length + ' imágenes' : 'Limpiar';
+    el.go.textContent = ia.length > 1 ? 'Limpiar etiquetas de ia de ' + ia.length + ' imágenes' : 'Limpiar etiquetas de ia';
   }
   function empezar(files) {
     aviso(''); files = Array.prototype.slice.call(files || []);
     if (!files.length) return;
-    soltarUrls(); items = []; salida = []; el.sal.hidden = true; el.salLista.innerHTML = '';
+    var g = ++gen; soltarUrls(); items = []; salida = []; el.sal.hidden = true; el.salLista.innerHTML = ''; el.zip.hidden = true; el.lista.innerHTML = ''; el.borrarBox.hidden = false;
     if (files.length > MAX_N) { aviso('Podés revisar hasta ' + MAX_N + ' imágenes a la vez: tomé las primeras ' + MAX_N + '.'); files = files.slice(0, MAX_N); }
-    el.ver.hidden = false; el.ver.className = 'lm-ver'; el.ver.textContent = 'Buscando…'; el.acc.hidden = true;
+    el.ver.hidden = false; el.ver.className = 'lm-ver buscando'; el.ver.innerHTML = '<span class="lm-vt"><strong>Buscando etiquetas de IA…</strong></span>'; el.acc.hidden = true;
     Promise.all(files.map(function (f) {
       if (f.size > MAX_B) return Promise.resolve({ nombre: f.name, error: 'Pesa más de 60 MB.' });
       return f.arrayBuffer().then(function (ab) {
@@ -327,39 +342,41 @@
           return { nombre: f.name, bytes: u8, r: r, miniatura: u };
         });
       }).catch(function (e) { return { nombre: f.name, error: e && e.message ? e.message : 'No se pudo leer.' }; });
-    })).then(function (nuevos) { items = nuevos; pintarLista(); });
+    })).then(function (nuevos) { if (g !== gen) { nuevos.forEach(function (x) { soltarUrl(x.miniatura); }); return; } items = nuevos; pintarLista(); });
   }
 
   function limpiarTodo() {
-    var aLimpiar = items.filter(conIA), hechos = [];
+    var g = gen, aLimpiar = items.filter(conIA), hechos = [];
     if (!aLimpiar.length) return;
     el.go.disabled = true; aviso(''); salida = [];
     aLimpiar.reduce(function (p, it, k) {
       return p.then(function () {
+        if (g !== gen) return;
         el.go.textContent = 'Limpiando ' + (k + 1) + ' de ' + aLimpiar.length + '…';
         var sal = it.r.limpiar(OP);
         return analizar(sal).then(function (v) {
+          if (g !== gen) return;
           var m = it.nombre.lastIndexOf('.'), base = m > 0 ? it.nombre.slice(0, m) : it.nombre, ext = it.r.fmt === 'jpg' ? '.jpg' : '.' + it.r.fmt;
           var nombre = base + '-limpio' + ext, n = 2; while (hechos.indexOf(nombre) >= 0) nombre = base + '-limpio-' + n++ + ext; hechos.push(nombre);
           var url = URL.createObjectURL(new Blob([sal], { type: mime(it.r.fmt) })); urls.push(url);
           salida.push({ nombre: nombre, datos: sal, url: url, antes: it.bytes.length, despues: sal.length, quitado: resumen(it.r), ia: it.r.ia, resto: resumen(v).concat(v.ia) });
         });
       });
-    }, Promise.resolve()).then(mostrarSalida, function (e) { aviso('No se pudo limpiar: ' + (e && e.message ? e.message : 'error')); pintarLista(); });
+    }, Promise.resolve()).then(function () { if (g === gen) mostrarSalida(); }, function (e) { if (g !== gen) return; aviso('No se pudieron limpiar las etiquetas: ' + (e && e.message ? e.message : 'error')); pintarLista(); });
   }
   function mostrarSalida() {
     var h = '', todas = true;
-    salida.forEach(function (s) {
+    salida.forEach(function (s, k) {
       var ok = !s.resto.length; if (!ok) todas = false;
       var l = ok ? '<b>Se limpió:</b> ' + (s.quitado.length ? s.quitado.map(esc).join(', ') : 'marcas de IA') : '<b class="mas">No se pudo limpiar todo. Quedó: ' + s.resto.map(esc).join(', ') + '</b>';
       var dif = s.antes - s.despues;
-      h += '<li class="cv-it"><span class="cv-th pd-ext" aria-hidden="true">' + (ok ? '✓' : '!') + '</span><p class="cv-n">' + esc(s.nombre) + '</p><p class="cv-m">' + l + '<br>' + peso(s.antes) + ' → ' + peso(s.despues) + (dif > 0 ? ' (−' + peso(dif) + ')' : '') + '</p><span class="cv-b"><a class="cv-d" href="' + s.url + '" download="' + esc(s.nombre) + '" aria-label="Descargar ' + esc(s.nombre) + '">Descargar</a></span></li>';
+      h += '<li class="cv-it ' + (ok ? 'lm-no' : 'lm-si') + '"><span class="cv-th pd-ext" aria-hidden="true">' + (ok ? '✓' : '!') + '</span><p class="cv-n">' + esc(s.nombre) + '</p><p class="cv-m">' + l + '<br>' + peso(s.antes) + ' → ' + peso(s.despues) + (dif > 0 ? ' (−' + peso(dif) + ')' : '') + '</p><span class="cv-b"><a class="cv-d" href="' + s.url + '" download="' + esc(s.nombre) + '" aria-label="Descargar ' + esc(s.nombre) + '">Descargar</a><button class="lm-x" type="button" data-qs="' + k + '" aria-label="Quitar ' + esc(s.nombre) + '">Quitar</button></span></li>';
     });
     el.salLista.innerHTML = h;
     el.zip.hidden = salida.length < 2;
-    el.lista.innerHTML = ''; el.acc.hidden = true; el.ver.hidden = true; el.sal.hidden = false;
+    el.lista.innerHTML = ''; el.acc.hidden = true; el.ver.hidden = true; el.sal.hidden = false; el.borrarBox.hidden = false;
     var sinIA = items.filter(function (x) { return !x.error && !conIA(x); }).length;
-    el.res.textContent = (todas ? 'Listo: ' : 'Atención: ') + (salida.length === 1 ? 'se limpió 1 imagen' : 'se limpiaron ' + salida.length + ' imágenes') + (todas ? ' y no quedó ninguna marca.' : ', pero en alguna quedaron datos.') + (sinIA ? ' ' + sinIA + (sinIA === 1 ? ' imagen sin IA no se tocó.' : ' imágenes sin IA no se tocaron.') : '');
+    banner(el.res, todas ? 'no' : 'ia', todas ? 'Listo: ya no hay etiquetas de IA' : 'Atención: en alguna quedaron datos', (salida.length === 1 ? 'Se limpió 1 imagen' : 'Se limpiaron ' + salida.length + ' imágenes') + (todas ? ' y no quedó ninguna marca.' : ', pero en alguna quedaron datos.') + (sinIA ? ' ' + sinIA + (sinIA === 1 ? ' imagen sin IA no se tocó.' : ' imágenes sin IA no se tocaron.') : ''));
     el.sal.hidden = false;
   }
 
@@ -368,6 +385,19 @@
   ['dragleave', 'drop'].forEach(function (ev) { el.drop.addEventListener(ev, function (e) { e.preventDefault(); el.drop.classList.remove('over'); }); });
   el.drop.addEventListener('drop', function (e) { empezar(e.dataTransfer && e.dataTransfer.files); });
   el.go.addEventListener('click', limpiarTodo);
+  el.borrar.addEventListener('click', borrarTodo);
+  el.lista.addEventListener('click', function (e) { /* quitar una imagen de la lista */
+    var b = e.target.closest && e.target.closest('[data-q]'); if (!b) return;
+    var it = items[+b.getAttribute('data-q')]; if (!it) return;
+    soltarUrl(it.miniatura); items.splice(+b.getAttribute('data-q'), 1); it.bytes = null;
+    if (!items.length) borrarTodo(); else { pintarLista(); anunciar('Se quitó ' + it.nombre + '.'); }
+  });
+  el.salLista.addEventListener('click', function (e) { /* quitar un resultado ya limpio */
+    var b = e.target.closest && e.target.closest('[data-qs]'); if (!b) return;
+    var k = +b.getAttribute('data-qs'), s = salida[k]; if (!s) return;
+    soltarUrl(s.url); salida.splice(k, 1); s.datos = null;
+    if (!salida.length) borrarTodo(); else { mostrarSalida(); anunciar('Se quitó ' + s.nombre + '.'); }
+  });
   el.zip.addEventListener('click', function () {
     var a = document.createElement('a'), u = URL.createObjectURL(zip(salida.map(function (s) { return { nombre: s.nombre, datos: s.datos }; })));
     urls.push(u); a.href = u; a.download = 'imagenes-limpias.zip'; document.body.appendChild(a); a.click(); a.remove();
