@@ -36,7 +36,7 @@ html body .hero .intro .titular{font-family:"Podium Var","podium-soft-variable",
 .hl-k .hl-i{--w:180;color:var(--azul,#0b75f4)}
 /* palabras azules: cuando el texto ya quedó quieto (termina de escribirse), el brillo hace un parpadeo suave, tipo neón que respira */
 .hl-k .hl-c{text-shadow:0 0 .07em rgba(11,117,244,.3)}
-.hl-k .hl-i{animation:hl-parpadeo 4.6s ease-in-out calc(var(--d0,0s) + 3.5s) infinite both}
+.hl-k .hl-i{animation:hl-parpadeo 8s ease-in-out calc(var(--d0,0s) + 3.5s) infinite both}
 @keyframes hl-parpadeo{
  0%{filter:drop-shadow(0 0 .03em rgba(11,117,244,.3)) drop-shadow(0 0 .09em rgba(11,117,244,.15))}
  10%{filter:drop-shadow(0 0 .05em rgba(70,155,255,.85)) drop-shadow(0 0 .16em rgba(11,117,244,.6))}

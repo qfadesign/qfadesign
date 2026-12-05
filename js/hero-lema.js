@@ -40,10 +40,19 @@
     if(disp>40)ren.forEach(function(l){
       var ancho=function(){return l.getBoundingClientRect().width};
       var poner=function(px){l.style.setProperty('--lfs',px.toFixed(2)+'px')};
+      var ws=[].slice.call(l.querySelectorAll('.hl-i'));
+      ws.forEach(function(x){x.style.removeProperty('--w')}); // vuelve al ancho base antes de medir
       l.style.removeProperty('word-spacing');
       var fs=100;poner(fs);
       for(var n=0;n<5;n++){var w=ancho();if(!(w>0))return;fs=Math.min(tope,fs*disp/w);poner(fs)}
       for(var q=0;q<14&&ancho()>disp;q++){fs*=.996;poner(fs)}
+      // si el renglón topó con el máximo de altura y quedó más corto, se completa el ancho ensanchando la tipografía (eje wdth) y no agrandándola: así los 4 renglones miden lo mismo
+      if(ancho()<disp-1){
+        var base=ws.map(function(x){return parseFloat(getComputedStyle(x).getPropertyValue('--w'))||76});
+        var ponT=function(t){ws.forEach(function(x,j){x.style.setProperty('--w',(base[j]+t*(200-base[j])).toFixed(1))})};
+        ponT(1);
+        if(ancho()>disp){var lo=0,hi=1;for(var z=0;z<14;z++){var m=(lo+hi)/2;ponT(m);if(ancho()>disp)hi=m;else lo=m}ponT(lo)}
+      }
     });
     el.classList.remove('hl-medir');
   }
