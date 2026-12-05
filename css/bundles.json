@@ -134,7 +134,8 @@
   "hero-barrido.css",
   "hero-fotos.css",
   "hero-centrado.css",
-  "sobre-historia.css"
+  "sobre-historia.css",
+  "hero-lema.css"
  ],
  "b-juego": [
   "cookies.css"
