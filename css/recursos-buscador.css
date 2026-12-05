@@ -1,0 +1,31 @@
+/* qfadesign — Recursos: buscador. La vista "Todas" sigue siendo una sola grilla; al buscar o elegir un programa se divide.
+   Para volver atrás: restaurá recursos.html y js/recursos-filtro.js anteriores y sacá este archivo de css/bundles.json. */
+.rc-buscar{margin:0 0 clamp(10px,1.4vw,16px)}
+.rc-buscar[hidden]{display:none}
+.rc-bq{box-sizing:border-box;width:100%;max-width:640px;display:flex;align-items:center;gap:12px;padding:0 10px 0 20px;height:clamp(52px,5vw,58px);border-radius:99px;border:1.5px solid rgba(255,255,255,.28);background:rgba(255,255,255,.07);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;cursor:text;transition:border-color .25s,background-color .25s,box-shadow .25s}
+.rc-bq:hover{border-color:rgba(255,255,255,.6)}
+.rc-bq:focus-within{border-color:#fff;background:rgba(255,255,255,.12);box-shadow:0 0 0 4px rgba(255,255,255,.14)}
+.rc-bq svg{flex:none;width:22px;height:22px;opacity:.85}
+.rc-bq input{all:unset;box-sizing:border-box;flex:1;min-width:0;height:100%;font:inherit;font-weight:700;font-size:17px;line-height:1.2;color:#fff;text-overflow:ellipsis}
+.rc-bq input::placeholder{color:rgba(255,255,255,.62);font-weight:600}
+.rc-bq input::-webkit-search-cancel-button,.rc-bq input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+.rc-bq input:focus,.rc-bq input:focus-visible{outline:none!important;box-shadow:none!important;background:none!important}
+.rc-bx{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;transition:background-color .2s,color .2s,scale .25s cubic-bezier(.34,1.56,.64,1)}
+.rc-bx[hidden]{display:none}
+.rc-bx svg{width:16px;height:16px}
+.rc-bx:hover{background:#fff;color:#000}.rc-bx:active{scale:.92}
+.rc-bx:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.rc-live{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rc[hidden],.rc-grid[hidden],.rc-video[hidden]{display:none!important}
+.rc-vacio{margin:clamp(10px,2vw,24px) auto;max-width:44ch;text-align:center;font-size:clamp(16px,1.4vw,19px);line-height:1.45}
+.rc-vacio[hidden]{display:none}
+.rc-qq{overflow-wrap:anywhere}
+.rc-lim{all:unset;cursor:pointer;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.rc-lim:hover{opacity:.75}
+.rc-lim:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:4px}
+@media(max-width:640px){.rc-bq{padding-left:16px;max-width:none}}
+@media(prefers-reduced-motion:reduce){.rc-bq,.rc-bx{transition:none}}
+
+/* centrado: buscador y botones de programa */
+.rc-buscar .rc-bq{margin-inline:auto}
+.rc-filtro{justify-content:center}
