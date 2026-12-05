@@ -1,0 +1,76 @@
+/* qfadesign — Herramientas (índice): buscador + secciones (Archivos, Imprenta, Color, Proyecto, Redes).
+   Reemplaza a los botones-filtro de antes. Va al final de los estilos de la página.
+   Para volver atrás: restaurá herramientas.html anterior y sacá este archivo de css/bundles.json. */
+
+/* ---- buscador ---- */
+.hb{max-width:720px;margin:clamp(18px,2.4vw,28px) auto 0;padding:0 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;justify-items:center;box-sizing:border-box}
+.hb-in{box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:0 10px 0 20px;height:clamp(52px,5vw,60px);border-radius:99px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.07);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;cursor:text;transition:border-color .25s,background-color .25s,box-shadow .25s}
+.hb-in:hover{border-color:rgba(255,255,255,.6)}
+.hb-in:focus-within{border-color:#fff;background:rgba(255,255,255,.12);box-shadow:0 0 0 4px rgba(255,255,255,.14)}
+.hb-in svg{flex:none;width:22px;height:22px;opacity:.85}
+.hb-in input{all:unset;box-sizing:border-box;flex:1;min-width:0;height:100%;font-family:var(--f);font-weight:700;font-size:17px;line-height:1.2;color:#fff;text-overflow:ellipsis}
+.hb-in input::placeholder{color:rgba(255,255,255,.62);font-weight:600}
+.hb-in input::-webkit-search-cancel-button,.hb-in input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+.hb-in input:focus,.hb-in input:focus-visible{outline:none!important;box-shadow:none!important;background:none!important}
+.hb-x svg{width:16px;height:16px}
+.hb-x{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;transition:background-color .2s,color .2s,scale .25s cubic-bezier(.34,1.56,.64,1)}
+.hb-x[hidden]{display:none}
+.hb-x:hover{background:#fff;color:#000}.hb-x:active{scale:.92}
+.hb-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* ---- accesos a las secciones (antes eran filtros) ---- */
+.hb-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.hb-nav[hidden]{display:none}
+.hb-c{all:unset;box-sizing:border-box;cursor:pointer;display:inline-block;padding:9px 18px;border-radius:99px;border:1px solid rgba(255,255,255,.24);color:rgba(255,255,255,.82);font-family:var(--fh);font-weight:900;font-style:italic;font-size:14px;line-height:1;letter-spacing:-.005em;transition:background-color .25s,color .25s,border-color .25s,scale .3s cubic-bezier(.34,1.56,.64,1)}
+.hb-c:hover{border-color:rgba(255,255,255,.7);color:#fff}
+.hb-c:active{scale:.96}
+.hb-c[aria-pressed="true"]{background:#fff;color:#000;border-color:#fff}
+.hb-c:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* ---- secciones ---- */
+.hsecs{margin-top:clamp(26px,3.4vw,44px);display:grid;gap:clamp(34px,4.6vw,60px)}
+.hs{scroll-margin-top:110px}
+.hs[hidden]{display:none}
+.hs-h{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:0 auto clamp(14px,1.8vw,22px);max-width:910px;padding:0 4px}
+.hs-h h2{margin:0;font-family:var(--fh);font-weight:900;font-style:italic;font-size:clamp(26px,3vw,38px);line-height:1;letter-spacing:-.02em}
+.hs-n{font-family:var(--fh);font-weight:900;font-style:italic;font-size:14px;opacity:.7}
+.hs-h p{flex-basis:100%;margin:2px 0 0;font-size:clamp(14px,1.15vw,16px);line-height:1.4;opacity:.82}
+.hs-g{display:grid;grid-template-columns:repeat(3,minmax(0,290px));justify-content:center;gap:clamp(12px,1.6vw,20px)}
+/* con 2 o 3 columnas del grid alineadas al título (910px de ancho) */
+@media(min-width:641px){.hs-g{max-width:910px;margin:0 auto;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.hs .tl[hidden]{display:none!important}
+@keyframes hbIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.hs .tl.hb-in2{animation:hbIn .35s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k,0)*40ms)}
+
+/* ---- sin resultados ---- */
+.hb-vacio{margin:0 auto;max-width:44ch;text-align:center;font-size:clamp(16px,1.4vw,19px);line-height:1.45}
+.hb-vacio[hidden]{display:none}
+.hb-qq{overflow-wrap:anywhere}
+.hb-lim{all:unset;cursor:pointer;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.hb-lim:hover{opacity:.75}
+.hb-lim:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:4px}
+
+@media(max-width:640px){
+ .hb{padding:0 12px;gap:12px}
+ .hb-in{padding-left:16px}
+ .hb-nav{gap:6px}.hb-c{padding:8px 12px;font-size:13px}
+ .hs-g{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hs-g .tl:last-child:nth-child(odd){grid-column:1/-1;aspect-ratio:auto}
+}
+@media(max-width:380px){.hs-g{grid-template-columns:minmax(0,1fr)}.hs-g .tl{aspect-ratio:auto}}
+@media(prefers-reduced-motion:reduce){.hs .tl.hb-in2{animation:none}.hb-in,.hb-c,.hb-x{transition:none}}
+
+/* celu: los títulos de las tarjetas entran sin cortarse a mitad de palabra */
+@media(max-width:640px){
+ html body.f-herramientas:not([class*="f-h-"]) .hs .tl{padding:12px}
+ html body.f-herramientas:not([class*="f-h-"]) .hs .tl .tl-t{font-size:clamp(16px,4.7vw,19px);overflow-wrap:normal;word-break:normal;hyphens:manual;letter-spacing:-.025em}
+ html body.f-herramientas:not([class*="f-h-"]) .hs .tl .tl-d{font-size:12.5px;line-height:1.35}
+}
+
+/* vista "Todas" (sin buscar): una sola grilla, sin títulos de sección. Al buscar o elegir una sección se divide. */
+.hsecs.flat{grid-template-columns:repeat(3,minmax(0,1fr));max-width:910px;margin-left:auto;margin-right:auto;gap:clamp(12px,1.6vw,20px)}
+.hsecs.flat .hs,.hsecs.flat .hs-g{display:contents}
+.hsecs.flat .hs-h{display:none}
+.hsecs.flat .hb-vacio{grid-column:1/-1;order:99}
+@media(max-width:640px){.hsecs.flat{grid-template-columns:repeat(2,minmax(0,1fr))}.hsecs.flat .hs-g .tl:last-child:nth-child(odd){grid-column:auto;aspect-ratio:1}.hsecs.flat .tl:nth-child(n){}}
+@media(max-width:380px){.hsecs.flat{grid-template-columns:minmax(0,1fr)}.hsecs.flat .hs-g .tl:last-child:nth-child(odd){aspect-ratio:auto}}
