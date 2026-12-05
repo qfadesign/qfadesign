@@ -40,6 +40,22 @@ scripts/lanyard/            Código fuente de esa tarjeta y cómo recompilarla (
 - **Cambiar cómo se mueve o se ve:** el `Lanyard(...)` del final de ese archivo tiene los mismos parámetros del componente original (`size`, `strapLength`, `strapWidth`, `metal`, `finish`, `gravity`, `damping`, `elasticity`, `breeze`, `anchor`, `intro`...).
 - **Sacarla:** quitá las dos líneas `<script>` y el `<link rel="stylesheet" href="css/lanyard.css">` de `acerca.html`.
 
+## Pie: stickers con física
+
+El pie de todas las páginas (y los juegos) tiene la marca gigante de siempre y, por delante, los stickers de qfadesign: al llegar al pie caen, se apilan sobre la marca y se pueden agarrar y tirar con el mouse o el dedo. Abajo están las redes (al pasar el mouse se pegan como sticker, igual que el menú), la hora de La Plata y "Volver arriba" (los stickers pegan un salto mientras la página sube).
+
+```
+css/shared.css                 Bloque "PIE": tamaños (--u = ancho base, --k de cada sticker en el HTML), alto de la zona, colores y versión celular
+js/pie.js                      Reloj, "Volver arriba" y la física. Arriba de todo están RESTITUCION (rebote), ROCE y PISO (dónde se apoyan: 0 arriba de la marca, 1 abajo)
+js/vendor/matter.min.js        Matter.js (MIT). Solo se descarga cuando el pie está por aparecer
+img/mouse-stickers/*.png       Los stickers que caen (son los mismos de la home)
+```
+
+- **Sumar o sacar stickers:** agregá o borrá un `<li class="qf-st" style="--k:.9" data-cursor="Agarrar">` en el pie de cada página (`--k` es el tamaño relativo). En celular se ven solo los primeros 6.
+- **En páginas negras** los stickers llevan borde blanco (como un sticker de verdad); la lista de esas páginas está en `css/shared.css`, justo antes de `.qf-hint`.
+- **Reducir movimiento:** los stickers aparecen ya apilados, sin caída, y se pueden mover igual.
+- **Después de tocar `css/shared.css`:** `python3 scripts/build-css.py`.
+
 ## Concepto del día: el Wordle de diseño
 
 Un concepto de diseño por día, igual para todos (el mismo para quien juegue desde donde sea: el día es el de Argentina, UTC-3). Se adivina en 6 intentos; hay una pista opcional (la categoría y la definición corta del Ahorcado) que resta 100 puntos. Los puntos de cada día se suman en un **ranking semanal** (de lunes a domingo).
@@ -56,6 +72,35 @@ ranking/concepto.sql           Para quien ya tenía el ranking andando: acepta '
 - **Palabras válidas:** se acepta cualquier combinación de letras de la longitud correcta (no hay diccionario).
 - **Un intento por día:** el progreso se guarda en cada jugada, así que si recargás seguís donde estabas. El ranking guarda el mejor puntaje de cada día por jugador.
 - **Ranking semanal:** `ranking.js` lo muestra cuando la caja lleva `data-semanal` (inicio del juego) o `semanal:true` (al terminar). Tiene un botón para ver la semana pasada.
+
+## Texto cromado: marca o imagen y Google Fonts
+
+La herramienta `herramienta/texto-cromado.html` convierte un texto **o tu marca / una imagen** en metal líquido, cromo 3D o cristal.
+
+```
+js/texto-cromado.js        El motor (máscara -> relieve -> reflejos) y la interfaz
+js/google-fonts-lista.js   Lista base de Google Fonts para el buscador (nombre:categoría)
+css/texto-cromado.css      Estilos de la herramienta
+```
+
+- **Subir una marca:** en el paso 1 se elige "Subir mi marca o imagen" (SVG, PNG, JPG o WebP, hasta 25 MB; se puede arrastrar). Si tiene transparencia se croma la forma; si no, se elige si se croman las partes oscuras o las claras y se ajusta la sensibilidad. Todo se procesa en el navegador.
+- **Google Fonts:** el buscador carga la tipografía desde `fonts.googleapis.com` solo cuando se elige (y una vista previa mínima de cada resultado). La lista base está en `js/google-fonts-lista.js`; si el navegador llega a `fonts.google.com`, se reemplaza por la lista completa. Cualquier tipografía que no aparezca se puede probar escribiendo su nombre exacto.
+- **Agregar o quitar tipografías de la lista base:** editá el texto de `window.GF_LISTA` (formato `Nombre:categoría`, separado por `|`; d display, s sans, f serif, h manuscrita, m mono). Las destacadas que se ven al abrir el buscador son `FEAT`, en `js/texto-cromado.js`.
+
+## Limpiador de metadatos: C2PA, XMP, EXIF e IPTC
+
+La herramienta `herramienta/limpiador-de-metadatos.html` borra los metadatos de imágenes **JPG, PNG y WebP** sin volver a comprimirlas: solo saca bloques de datos del archivo y copia el resto byte a byte, por eso los píxeles quedan idénticos. Todo corre en el navegador.
+
+```
+js/limpiador-de-metadatos.js     El motor (analizar / limpiar / .zip) y la interfaz
+css/limpiador-de-metadatos.css   Color de la herramienta (--tc) y etiquetas
+```
+
+- **Qué borra:** C2PA / Content Credentials (JPG: APP11; PNG: chunk `caBX`; WebP: chunk `C2PA`), XMP, EXIF (incluye GPS y Software), IPTC / Photoshop, comentarios, textos de PNG (`tEXt`, `zTXt`, `iTXt`: por ejemplo los prompts de Stable Diffusion o ComfyUI), fecha de PNG y bloques desconocidos.
+- **Qué conserva (siempre):** el perfil de color (ICC) y la orientación (se deja un EXIF mínimo de 26 bytes con solo la orientación, para que la imagen no se gire).
+- **Qué NO hace:** no toca los píxeles, así que no quita marcas de agua invisibles que estén dentro de la imagen (tipo SynthID).
+- **Cómo se usa:** al subir imágenes dice "Se detectó IA" o "No se detectó IA" (IPTC `trainedAlgorithmicMedia`, C2PA, Software, prompts). Si hay IA aparece un único botón "Limpiar" (solo limpia las imágenes con IA). Al terminar dice qué se limpió en cada una y vuelve a analizar el archivo nuevo para comprobar que no quedó nada.
+- **Agregar marcas de IA a la detección:** editá la lista `IA` al principio de `js/limpiador-de-metadatos.js` (expresión regular + etiqueta).
 
 ## Calculadora de precios: PDF y referencias
 

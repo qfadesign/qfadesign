@@ -1,0 +1,21 @@
+/* qfadesign — Limpiador de metadatos (Herramientas). Se suma después de b-herramienta.css */
+.f-h-meta{--tc:#4d5bff}
+.f-h-meta{--fondo:#000;--g:radial-gradient(75vw 55vw at 92% 0%,color-mix(in srgb,var(--tc) 92%,transparent),transparent 66%),radial-gradient(60vw 45vw at 2% 100%,color-mix(in srgb,var(--tc) 58%,transparent),transparent 66%),linear-gradient(#050505,#000)}
+.lm-lista{grid-template-columns:minmax(0,1fr);gap:0}
+.lm-lista .cv-it{padding:14px 2px}
+.lm-lista .cv-it{grid-template-columns:56px minmax(0,1fr) auto;align-items:center}
+.lm-lista .cv-th{align-self:center}
+.lm-lista .cv-b{align-self:center}
+.lm-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.lm-t{display:inline-block;font-family:var(--f);font-weight:700;font-style:normal;font-size:12px;line-height:1;padding:5px 9px 6px;border-radius:99px;border:1px solid rgba(255,255,255,.6);color:#fff}
+.lm-t.ia{background:#fff;color:#0a0a0a;border-color:#fff}
+.lm-t.ok{opacity:.85}
+.lm-ia{display:block;margin-top:7px;font-size:12.5px;line-height:1.35;color:rgba(255,255,255,.85)}
+
+#lmSalidaBox .cv-res{flex-basis:100%}
+@media(max-width:420px){.lm-lista{grid-template-columns:minmax(0,1fr)}.lm-lista .cv-it{grid-template-columns:48px minmax(0,1fr)}.lm-lista .cv-b{grid-column:2;grid-row:auto;justify-content:flex-start}}
+
+.lm-ver{margin:clamp(16px,2vw,22px) 0 0;font-family:var(--fh);font-weight:900;font-style:normal;font-size:clamp(20px,2.4vw,28px);line-height:1.15}
+.lm-ver[hidden]{display:none}
+#lmAcc{margin-top:clamp(14px,1.8vw,20px)}
+.lm-lista .cv-m b{color:#fff}

@@ -1,0 +1,375 @@
+/* qfadesign · Limpiador de metadatos (Herramientas)
+   Borra C2PA (Content Credentials), XMP, EXIF, IPTC y textos incrustados de JPG, PNG y WebP.
+   NO vuelve a comprimir ni a dibujar la imagen: solo se sacan bloques de datos del archivo y el resto se copia byte a byte,
+   por eso los píxeles quedan idénticos. Todo corre en el dispositivo (no se sube nada).
+   Estructura: 1) motor (analizar / limpiar)  2) .zip  3) interfaz. */
+(function (root) {
+  'use strict';
+
+  /* ───────── utilidades ───────── */
+  var dec8 = typeof TextDecoder !== 'undefined' ? new TextDecoder('utf-8', { fatal: false }) : null;
+  function utf8(u8) { return dec8 ? dec8.decode(u8) : latin1(u8); }
+  function latin1(u8) { var s = ''; for (var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return s; }
+  function ascii(u8, a, n) { var s = ''; for (var i = a; i < a + n && i < u8.length; i++) s += String.fromCharCode(u8[i]); return s; }
+  function u16(u8, o, le) { return le ? u8[o] | (u8[o + 1] << 8) : (u8[o] << 8) | u8[o + 1]; }
+  function u32(u8, o, le) { return le ? (u8[o] | (u8[o + 1] << 8) | (u8[o + 2] << 16) | (u8[o + 3] << 24)) >>> 0 : ((u8[o] << 24) | (u8[o + 1] << 16) | (u8[o + 2] << 8) | u8[o + 3]) >>> 0; }
+  function same(u8, a, firma) { for (var i = 0; i < firma.length; i++) if (u8[a + i] !== firma.charCodeAt(i)) return false; return true; }
+  function juntar(partes) {
+    var n = 0, i; for (i = 0; i < partes.length; i++) n += partes[i].length;
+    var o = new Uint8Array(n), p = 0; for (i = 0; i < partes.length; i++) { o.set(partes[i], p); p += partes[i].length; }
+    return o;
+  }
+
+  /* ───────── marcas de IA (se buscan en XMP, textos, EXIF y comentarios) ───────── */
+  var IA = [
+    [/trainedAlgorithmicMedia|compositeWithTrainedAlgorithmicMedia|algorithmicMedia|compositeSynthetic/i, 'Origen IA (IPTC)'],
+    [/midjourney|nijijourney/i, 'Midjourney'],
+    [/dall[-·\s]?e|openai|chatgpt|gpt[-\s]?image|gpt-?4o/i, 'OpenAI'],
+    [/stable[\s-]?diffusion|sdxl|automatic1111|comfyui|invokeai|fooocus|novelai|dreamstudio|stability\.ai/i, 'Stable Diffusion'],
+    [/firefly|generative[\s-]?(fill|expand|ai)|genfill/i, 'Adobe Firefly'],
+    [/\bgemini\b|nano[\s-]?banana|\bimagen[\s-]?[234]\b|google ai|synthid/i, 'Google IA'],
+    [/leonardo\.?ai|ideogram|black[\s-]?forest|recraft|playground[\s-]?ai|\bkrea\b/i, 'Generador de IA'],
+    [/ai[-\s]?generated|generated (by|with|using) ai|made with ai|genai|artificial intelligence/i, 'Etiqueta de IA'],
+    [/Steps: \d+, Sampler|Negative prompt:|"class_type"\s*:/i, 'Prompt / parámetros']
+  ];
+  function buscarIA(texto, sal) {
+    for (var i = 0; i < IA.length; i++) if (IA[i][0].test(texto) && sal.indexOf(IA[i][1]) < 0) sal.push(IA[i][1]);
+  }
+
+  /* ───────── EXIF (TIFF) mínimo: campos de texto, GPS y orientación ───────── */
+  var CAMPOS = { 0x010E: 'Descripción', 0x010F: 'Marca de cámara', 0x0110: 'Modelo', 0x0131: 'Software', 0x013B: 'Autor', 0x8298: 'Copyright', 0x9286: 'Comentario de usuario', 0xA430: 'Propietario', 0xA431: 'N° de serie', 0xA435: 'N° de serie del lente' };
+  var TAM = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1, 9: 4, 10: 8 };
+  function leerExif(t) {
+    var r = { orientacion: 1, gps: false, campos: [], texto: '', ok: false };
+    if (!t || t.length < 12) return r;
+    var le;
+    if (t[0] === 0x49 && t[1] === 0x49) le = true; else if (t[0] === 0x4D && t[1] === 0x4D) le = false; else return r;
+    if (u16(t, 2, le) !== 42) return r;
+    r.ok = true;
+    var vistos = {};
+    function ifd(off, nivel) {
+      if (off < 8 || off + 2 > t.length || vistos[off] || nivel > 3) return;
+      vistos[off] = 1;
+      var n = u16(t, off, le);
+      for (var i = 0; i < n; i++) {
+        var e = off + 2 + i * 12; if (e + 12 > t.length) break;
+        var tag = u16(t, e, le), tipo = u16(t, e + 2, le), cnt = u32(t, e + 4, le), tam = (TAM[tipo] || 1) * cnt;
+        var vo = tam <= 4 ? e + 8 : u32(t, e + 8, le);
+        if (tag === 0x0112 && tipo === 3) r.orientacion = u16(t, e + 8, le) || 1;
+        else if (tag === 0x8769 && nivel === 0) ifd(u32(t, e + 8, le), nivel + 1);
+        else if (tag === 0x8825) r.gps = true;
+        else if (CAMPOS[tag] && (tipo === 2 || tipo === 7) && vo + tam <= t.length && tam > 0 && tam < 4096) {
+          var v = tipo === 7 && cnt > 8 ? latin1(t.subarray(vo + 8, vo + tam)) : latin1(t.subarray(vo, vo + tam));
+          v = v.replace(/\0+$/g, '').replace(/[^\x20-\x7E\u00A0-\u00FF]/g, '').trim();
+          if (v) { r.campos.push([CAMPOS[tag], v]); r.texto += ' ' + v; }
+        }
+      }
+    }
+    ifd(u32(t, 4, le), 0);
+    return r;
+  }
+  function exifRelevante(tam, ex) { return !(ex.ok && tam <= 26 && !ex.campos.length && !ex.gps); } /* un EXIF de solo orientación no es un dato personal */
+  function exifMinimo(o) { /* TIFF de 26 bytes que solo guarda la orientación */
+    return new Uint8Array([0x49, 0x49, 0x2A, 0, 8, 0, 0, 0, 1, 0, 0x12, 0x01, 3, 0, 1, 0, 0, 0, o & 255, 0, 0, 0, 0, 0, 0, 0]);
+  }
+
+  /* ───────── resultado común ───────── */
+  function nuevo(fmt) { return { fmt: fmt, hallado: [], ia: [], campos: [], gps: false, orientacion: 1, icc: false }; }
+  function marcar(r, k) { if (r.hallado.indexOf(k) < 0) r.hallado.push(k); }
+
+  /* ───────── JPEG ───────── */
+  function jpeg(u8) {
+    if (u8[0] !== 0xFF || u8[1] !== 0xD8) return null;
+    var r = nuevo('jpg'), segs = [], i = 2, n = u8.length, cola = n, texto = '';
+    while (i + 1 < n) {
+      if (u8[i] !== 0xFF) { cola = i; break; }
+      var m = u8[i + 1];
+      if (m === 0xFF) { i++; continue; }
+      if (m === 0x01 || (m >= 0xD0 && m <= 0xD8)) { segs.push({ m: m, a: i, b: i + 2 }); i += 2; continue; }
+      if (m === 0xD9) { segs.push({ m: m, a: i, b: i + 2 }); cola = i + 2; break; }
+      var len = u16(u8, i + 2, false), fin = i + 2 + len;
+      if (len < 2 || fin > n) throw new Error('JPG dañado');
+      var s = { m: m, a: i, b: fin, quitar: false };
+      var p = i + 4, pl = fin - p;
+      if (m >= 0xE0 && m <= 0xEF) {
+        if (m === 0xE0) { /* JFIF / JFXX: se queda (es técnico) */ }
+        else if (m === 0xE1 && same(u8, p, 'Exif\0\0')) {
+          var ex = leerExif(u8.subarray(p + 6, fin));
+          s.quitar = true; if (exifRelevante(pl - 6, ex)) marcar(r, 'EXIF'); if (ex.orientacion > 1) r.orientacion = ex.orientacion; if (ex.gps) r.gps = true;
+          r.campos = r.campos.concat(ex.campos); texto += ex.texto;
+        } else if (m === 0xE1 && same(u8, p, 'http://ns.adobe.com/xap/1.0/\0')) {
+          s.quitar = true; marcar(r, 'XMP'); texto += ' ' + utf8(u8.subarray(p + 29, fin));
+        } else if (m === 0xE1 && same(u8, p, 'http://ns.adobe.com/xmp/extension/\0')) {
+          s.quitar = true; marcar(r, 'XMP'); texto += ' ' + utf8(u8.subarray(p, fin));
+        } else if (m === 0xE2 && same(u8, p, 'ICC_PROFILE\0')) { s.icc = true; r.icc = true; }
+        else if (m === 0xE2 && same(u8, p, 'MPF\0')) { /* imágenes múltiples (HDR / profundidad): se respeta tal cual */ }
+        else if (m === 0xEB && (same(u8, p, 'JP') || /c2pa|jumb/i.test(latin1(u8.subarray(p, Math.min(fin, p + 64)))))) {
+          s.quitar = true; var c2 = /c2pa|contentcredentials/i.test(latin1(u8.subarray(p, Math.min(fin, p + 4096))));
+          marcar(r, c2 ? 'C2PA' : 'JUMBF'); texto += ' ' + latin1(u8.subarray(p, Math.min(fin, p + 262144))); if (c2 && r.ia.indexOf('Credenciales de contenido (C2PA)') < 0) r.ia.push('Credenciales de contenido (C2PA)');
+        } else if (m === 0xED) { s.quitar = true; marcar(r, 'IPTC'); texto += ' ' + latin1(u8.subarray(p, fin)); }
+        else if (m === 0xEE && same(u8, p, 'Adobe')) { /* define el espacio de color: se queda */ }
+        else { s.quitar = true; marcar(r, 'Otros datos'); }
+      } else if (m === 0xFE) { s.quitar = true; marcar(r, 'Comentario'); texto += ' ' + latin1(u8.subarray(p, fin)); }
+      segs.push(s); i = fin;
+      if (m === 0xDA) { cola = i; break; }
+    }
+    buscarIA(texto, r.ia);
+    r.limpiar = function (op) {
+      var partes = [], ori = op.orientacion !== false && r.orientacion > 1, puesto = !ori, k;
+      partes.push(u8.subarray(0, 2));
+      for (k = 0; k < segs.length; k++) {
+        var g = segs[k];
+        if (g.quitar || (g.icc && op.icc === false)) continue;
+        partes.push(u8.subarray(g.a, g.b));
+        if (!puesto && g.m === 0xE0) { puesto = true; partes.push(app1(exifMinimo(r.orientacion))); }
+      }
+      if (!puesto) partes.splice(1, 0, app1(exifMinimo(r.orientacion)));
+      partes.push(u8.subarray(cola));
+      return juntar(partes);
+    };
+    function app1(tiff) {
+      var d = new Uint8Array(4 + 6 + tiff.length), l = 2 + 6 + tiff.length;
+      d[0] = 0xFF; d[1] = 0xE1; d[2] = l >> 8; d[3] = l & 255; d.set([0x45, 0x78, 0x69, 0x66, 0, 0], 4); d.set(tiff, 10); return d;
+    }
+    return r;
+  }
+
+  /* ───────── PNG ───────── */
+  var PNG_FIRMA = [137, 80, 78, 71, 13, 10, 26, 10];
+  var PNG_TECNICOS = { tRNS: 1, gAMA: 1, cHRM: 1, sRGB: 1, sBIT: 1, bKGD: 1, hIST: 1, pHYs: 1, sPLT: 1, cICP: 1, mDCV: 1, cLLI: 1, mDCv: 1, cLLi: 1, acTL: 1, fcTL: 1, fdAT: 1, iCCP: 2 };
+  function inflar(u8) {
+    if (typeof DecompressionStream === 'undefined') return Promise.resolve(null);
+    try {
+      var ds = new DecompressionStream('deflate'), w = ds.writable.getWriter();
+      w.write(u8).catch(function () {}); w.close().catch(function () {});
+      return new Response(ds.readable).arrayBuffer().then(function (b) { return new Uint8Array(b); }, function () { return null; });
+    } catch (e) { return Promise.resolve(null); }
+  }
+  function chunkExif(tiff) { /* chunk eXIf: largo + 'eXIf' + datos + CRC */
+    var c = new Uint8Array(12 + tiff.length), l = tiff.length;
+    c[0] = l >>> 24; c[1] = (l >> 16) & 255; c[2] = (l >> 8) & 255; c[3] = l & 255; c.set([0x65, 0x58, 0x49, 0x66], 4); c.set(tiff, 8);
+    var x = crc32(c.subarray(4, 8 + l)); c[8 + l] = x >>> 24; c[9 + l] = (x >> 16) & 255; c[10 + l] = (x >> 8) & 255; c[11 + l] = x & 255; return c;
+  }
+  var KEY_IA = /^(parameters|prompt|workflow|sd-metadata|invokeai_metadata|invokeai_graph|dream|negative prompt|generation[_ ]?time|comfy)/i;
+  function png(u8) {
+    for (var q = 0; q < 8; q++) if (u8[q] !== PNG_FIRMA[q]) return null;
+    var r = nuevo('png'), chunks = [], i = 8, n = u8.length, pend = [], texto = '';
+    while (i + 12 <= n) {
+      var len = u32(u8, i, false), tipo = ascii(u8, i + 4, 4), fin = i + 12 + len;
+      if (fin > n) throw new Error('PNG dañado');
+      var c = { tipo: tipo, a: i, b: fin, quitar: false };
+      var d = u8.subarray(i + 8, i + 8 + len), critico = tipo.charCodeAt(0) < 97;
+      if (tipo === 'iCCP') { r.icc = true; c.icc = true; }
+      else if (tipo === 'caBX') { c.quitar = true; marcar(r, 'C2PA'); texto += ' ' + latin1(d.subarray(0, 262144)); if (r.ia.indexOf('Credenciales de contenido (C2PA)') < 0) r.ia.push('Credenciales de contenido (C2PA)'); }
+      else if (tipo === 'eXIf') {
+        c.quitar = true; var ex = leerExif(d); if (exifRelevante(d.length, ex)) marcar(r, 'EXIF'); if (ex.orientacion > 1) r.orientacion = ex.orientacion; if (ex.gps) r.gps = true; r.campos = r.campos.concat(ex.campos); texto += ex.texto;
+      } else if (tipo === 'tEXt' || tipo === 'zTXt' || tipo === 'iTXt') {
+        c.quitar = true; var z = d.indexOf(0), clave = z > 0 ? latin1(d.subarray(0, z)) : '';
+        if (tipo === 'iTXt' && clave === 'XML:com.adobe.xmp') marcar(r, 'XMP'); else marcar(r, 'Texto');
+        if (KEY_IA.test(clave) && r.ia.indexOf('Prompt / parámetros') < 0) r.ia.push('Prompt / parámetros');
+        texto += ' ' + clave;
+        if (tipo === 'tEXt') texto += ' ' + latin1(d.subarray(z + 1));
+        else if (tipo === 'zTXt') pend.push(inflar(d.subarray(z + 2)));
+        else { /* iTXt: clave\0 flag método idioma\0 clave-traducida\0 texto */
+          var fl = d[z + 1], p = z + 3, z2 = d.indexOf(0, p); z2 = z2 < 0 ? p : z2; var z3 = d.indexOf(0, z2 + 1); z3 = z3 < 0 ? z2 : z3;
+          var cuerpo = d.subarray(z3 + 1); if (fl) pend.push(inflar(cuerpo)); else texto += ' ' + utf8(cuerpo);
+        }
+      } else if (tipo === 'tIME') { c.quitar = true; marcar(r, 'Fecha'); }
+      else if (!critico && !PNG_TECNICOS[tipo]) { c.quitar = true; marcar(r, 'Otros datos'); }
+      chunks.push(c); i = fin;
+      if (tipo === 'IEND') break;
+    }
+    var cola = i;
+    r.listo = Promise.all(pend).then(function (ds) {
+      for (var k = 0; k < ds.length; k++) if (ds[k]) texto += ' ' + utf8(ds[k]);
+      buscarIA(texto, r.ia);
+    });
+    r.limpiar = function (op) {
+      var partes = [new Uint8Array(PNG_FIRMA)], ori = op.orientacion !== false && r.orientacion > 1, puesto = !ori;
+      for (var k = 0; k < chunks.length; k++) {
+        var g = chunks[k]; if (g.quitar || (g.icc && op.icc === false)) continue;
+        if (!puesto && g.tipo === 'IDAT') { puesto = true; partes.push(chunkExif(exifMinimo(r.orientacion))); }
+        partes.push(u8.subarray(g.a, g.b));
+      }
+      partes.push(u8.subarray(cola));
+      return juntar(partes);
+    };
+    return r;
+  }
+
+  /* ───────── WebP ───────── */
+  function webp(u8) {
+    if (!same(u8, 0, 'RIFF') || !same(u8, 8, 'WEBP')) return null;
+    var r = nuevo('webp'), ch = [], i = 12, fin = Math.min(u8.length, 8 + u32(u8, 4, true)), texto = '';
+    while (i + 8 <= fin) {
+      var t = ascii(u8, i, 4), len = u32(u8, i + 4, true), dat = i + 8, b = dat + len + (len & 1);
+      if (dat + len > u8.length) throw new Error('WebP dañado');
+      var c = { t: t, a: i, b: Math.min(b, u8.length), quitar: false }, d = u8.subarray(dat, dat + len);
+      if (t === 'EXIF') {
+        c.quitar = true; var off = same(d, 0, 'Exif\0\0') ? 6 : 0, ex = leerExif(d.subarray(off)); if (exifRelevante(d.length - off, ex)) marcar(r, 'EXIF');
+        if (ex.orientacion > 1) r.orientacion = ex.orientacion; if (ex.gps) r.gps = true; r.campos = r.campos.concat(ex.campos); texto += ex.texto;
+      } else if (t === 'XMP ') { c.quitar = true; marcar(r, 'XMP'); texto += ' ' + utf8(d); }
+      else if (t === 'C2PA') { c.quitar = true; marcar(r, 'C2PA'); texto += ' ' + latin1(d.subarray(0, 262144)); if (r.ia.indexOf('Credenciales de contenido (C2PA)') < 0) r.ia.push('Credenciales de contenido (C2PA)'); }
+      else if (t === 'ICCP') { c.icc = true; r.icc = true; }
+      else if (t !== 'VP8 ' && t !== 'VP8L' && t !== 'VP8X' && t !== 'ALPH' && t !== 'ANIM' && t !== 'ANMF') { c.quitar = true; marcar(r, 'Otros datos'); }
+      ch.push(c); i = b;
+    }
+    buscarIA(texto, r.ia);
+    r.limpiar = function (op) {
+      var ori = op.orientacion !== false && r.orientacion > 1, partes = [], k, tieneX = false, iccFuera = false;
+      for (k = 0; k < ch.length; k++) {
+        var g = ch[k]; if (g.t === 'VP8X') tieneX = true;
+        if (g.quitar) continue;
+        if (g.icc && op.icc === false) { iccFuera = true; continue; }
+        var trozo = u8.slice(g.a, g.b);
+        if (g.t === 'VP8X') { trozo[8] &= ~(0x08 | 0x04); if (iccFuera || op.icc === false) trozo[8] &= ~0x20; if (ori) trozo[8] |= 0x08; }
+        partes.push(trozo);
+      }
+      if (ori && tieneX) {
+        var tiff = exifMinimo(r.orientacion), h = new Uint8Array(8 + tiff.length);
+        h.set([0x45, 0x58, 0x49, 0x46], 0); h[4] = tiff.length; h.set(tiff, 8); partes.push(h);
+      }
+      var cuerpo = juntar(partes), sal = new Uint8Array(12 + cuerpo.length);
+      sal.set([0x52, 0x49, 0x46, 0x46], 0); var tam = 4 + cuerpo.length;
+      sal[4] = tam & 255; sal[5] = (tam >> 8) & 255; sal[6] = (tam >> 16) & 255; sal[7] = (tam >>> 24) & 255;
+      sal.set([0x57, 0x45, 0x42, 0x50], 8); sal.set(cuerpo, 12); return sal;
+    };
+    return r;
+  }
+
+  /* ───────── API del motor ───────── */
+  function analizar(u8) {
+    var r = jpeg(u8) || png(u8) || webp(u8);
+    if (!r) return Promise.reject(new Error('Formato no compatible (usá JPG, PNG o WebP)'));
+    return (r.listo || Promise.resolve()).then(function () { return r; });
+  }
+  function resumen(r) {
+    var o = r.hallado.slice(); if (r.gps && o.indexOf('Ubicación') < 0) o.push('Ubicación'); return o;
+  }
+
+  /* ───────── .zip sin compresión (las imágenes ya vienen comprimidas) ───────── */
+  var TABLA = null;
+  function crc32(u8) {
+    if (!TABLA) { TABLA = new Uint32Array(256); for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; TABLA[n] = c >>> 0; } }
+    var x = 0xFFFFFFFF; for (var i = 0; i < u8.length; i++) x = TABLA[(x ^ u8[i]) & 255] ^ (x >>> 8); return (x ^ 0xFFFFFFFF) >>> 0;
+  }
+  function zip(archivos) { /* [{nombre, datos:Uint8Array}] */
+    var enc = new TextEncoder(), locales = [], central = [], pos = 0, ahora = new Date();
+    var hora = (ahora.getHours() << 11) | (ahora.getMinutes() << 5) | (ahora.getSeconds() >> 1), fecha = ((ahora.getFullYear() - 1980) << 9) | ((ahora.getMonth() + 1) << 5) | ahora.getDate();
+    function w16(a, o, v) { a[o] = v & 255; a[o + 1] = (v >> 8) & 255; }
+    function w32(a, o, v) { a[o] = v & 255; a[o + 1] = (v >>> 8) & 255; a[o + 2] = (v >>> 16) & 255; a[o + 3] = (v >>> 24) & 255; }
+    archivos.forEach(function (f) {
+      var nom = enc.encode(f.nombre), crc = crc32(f.datos), L = new Uint8Array(30 + nom.length), C = new Uint8Array(46 + nom.length);
+      w32(L, 0, 0x04034b50); w16(L, 4, 20); w16(L, 6, 0x0800); w16(L, 8, 0); w16(L, 10, hora); w16(L, 12, fecha); w32(L, 14, crc); w32(L, 18, f.datos.length); w32(L, 22, f.datos.length); w16(L, 26, nom.length); w16(L, 28, 0); L.set(nom, 30);
+      w32(C, 0, 0x02014b50); w16(C, 4, 20); w16(C, 6, 20); w16(C, 8, 0x0800); w16(C, 10, 0); w16(C, 12, hora); w16(C, 14, fecha); w32(C, 16, crc); w32(C, 20, f.datos.length); w32(C, 24, f.datos.length); w16(C, 28, nom.length); w32(C, 42, pos); C.set(nom, 46);
+      locales.push(L, f.datos); central.push(C); pos += L.length + f.datos.length;
+    });
+    var cd = juntar(central), fin = new Uint8Array(22);
+    w32(fin, 0, 0x06054b50); w16(fin, 8, archivos.length); w16(fin, 10, archivos.length); w32(fin, 12, cd.length); w32(fin, 16, pos);
+    return new Blob(locales.concat([cd, fin]), { type: 'application/zip' });
+  }
+
+  var motor = { analizar: analizar, resumen: resumen, zip: zip, crc32: crc32 };
+  if (typeof module !== 'undefined' && module.exports) module.exports = motor;
+  root.qfaMetadatos = motor;
+
+  /* ───────── interfaz ───────── */
+  if (typeof document === 'undefined' || !document.getElementById('lmFile')) return;
+  var $ = function (id) { return document.getElementById(id); };
+  var MAX_N = 40, MAX_B = 60 * 1048576, OP = { icc: true, orientacion: true }; /* siempre se conservan el perfil de color y la orientación */
+  var items = [], salida = [], urls = [];
+  var el = { drop: $('lmDrop'), file: $('lmFile'), lista: $('lmLista'), ver: $('lmVeredicto'), acc: $('lmAcc'), go: $('lmGo'), msg: $('lmMsg'), sal: $('lmSalidaBox'), salLista: $('lmSalida'), zip: $('lmZip'), res: $('lmRes') };
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function peso(b) {
+    if (b < 1024) return b + ' B';
+    if (b < 1048576) return (b / 1024).toLocaleString('es-AR', { maximumFractionDigits: 1 }) + ' KB';
+    return (b / 1048576).toLocaleString('es-AR', { maximumFractionDigits: 2 }) + ' MB';
+  }
+  function aviso(t) { el.msg.hidden = !t; el.msg.textContent = t || ''; }
+  function mime(f) { return f === 'png' ? 'image/png' : f === 'webp' ? 'image/webp' : 'image/jpeg'; }
+  function soltarUrls() { urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; }
+  function conIA(it) { return !it.error && it.r.ia.length > 0; }
+
+  function pintarLista() {
+    var h = '', buenos = items.filter(function (x) { return !x.error; }), ia = items.filter(conIA);
+    items.forEach(function (it) {
+      if (it.error) { h += '<li class="cv-it err"><span class="cv-th pd-ext" aria-hidden="true">!</span><p class="cv-n">' + esc(it.nombre) + '</p><p class="cv-m">' + esc(it.error) + '</p></li>'; return; }
+      var estado = conIA(it) ? '<span class="lm-t ia">Se detectó IA</span><span class="lm-ia">' + it.r.ia.map(esc).join(' · ') + '</span>' : '<span class="lm-t">No se detectó IA</span>';
+      h += '<li class="cv-it"><img class="cv-th" src="' + it.miniatura + '" alt=""><p class="cv-n">' + esc(it.nombre) + '</p><p class="cv-m">' + peso(it.bytes.length) + ' · ' + it.r.fmt.toUpperCase() + '<span class="lm-tags">' + estado + '</span></p></li>';
+    });
+    el.lista.innerHTML = h;
+    var v = '';
+    if (buenos.length) {
+      if (buenos.length === 1) v = ia.length ? 'Se detectó IA en esta imagen.' : 'No se detectó IA en esta imagen.';
+      else if (!ia.length) v = 'No se detectó IA en ninguna de las ' + buenos.length + ' imágenes.';
+      else if (ia.length === buenos.length) v = 'Se detectó IA en las ' + buenos.length + ' imágenes.';
+      else v = 'Se detectó IA en ' + ia.length + ' de ' + buenos.length + ' imágenes.';
+    }
+    el.ver.textContent = v; el.ver.hidden = !v;
+    el.ver.className = 'lm-ver' + (ia.length ? ' ia' : '');
+    el.acc.hidden = !ia.length;
+    el.go.disabled = !ia.length;
+    el.go.textContent = ia.length > 1 ? 'Limpiar ' + ia.length + ' imágenes' : 'Limpiar';
+  }
+  function empezar(files) {
+    aviso(''); files = Array.prototype.slice.call(files || []);
+    if (!files.length) return;
+    soltarUrls(); items = []; salida = []; el.sal.hidden = true; el.salLista.innerHTML = '';
+    if (files.length > MAX_N) { aviso('Podés revisar hasta ' + MAX_N + ' imágenes a la vez: tomé las primeras ' + MAX_N + '.'); files = files.slice(0, MAX_N); }
+    el.ver.hidden = false; el.ver.className = 'lm-ver'; el.ver.textContent = 'Buscando…'; el.acc.hidden = true;
+    Promise.all(files.map(function (f) {
+      if (f.size > MAX_B) return Promise.resolve({ nombre: f.name, error: 'Pesa más de 60 MB.' });
+      return f.arrayBuffer().then(function (ab) {
+        var u8 = new Uint8Array(ab);
+        return analizar(u8).then(function (r) {
+          var u = URL.createObjectURL(new Blob([u8], { type: mime(r.fmt) })); urls.push(u);
+          return { nombre: f.name, bytes: u8, r: r, miniatura: u };
+        });
+      }).catch(function (e) { return { nombre: f.name, error: e && e.message ? e.message : 'No se pudo leer.' }; });
+    })).then(function (nuevos) { items = nuevos; pintarLista(); });
+  }
+
+  function limpiarTodo() {
+    var aLimpiar = items.filter(conIA), hechos = [];
+    if (!aLimpiar.length) return;
+    el.go.disabled = true; aviso(''); salida = [];
+    aLimpiar.reduce(function (p, it, k) {
+      return p.then(function () {
+        el.go.textContent = 'Limpiando ' + (k + 1) + ' de ' + aLimpiar.length + '…';
+        var sal = it.r.limpiar(OP);
+        return analizar(sal).then(function (v) {
+          var m = it.nombre.lastIndexOf('.'), base = m > 0 ? it.nombre.slice(0, m) : it.nombre, ext = it.r.fmt === 'jpg' ? '.jpg' : '.' + it.r.fmt;
+          var nombre = base + '-limpio' + ext, n = 2; while (hechos.indexOf(nombre) >= 0) nombre = base + '-limpio-' + n++ + ext; hechos.push(nombre);
+          var url = URL.createObjectURL(new Blob([sal], { type: mime(it.r.fmt) })); urls.push(url);
+          salida.push({ nombre: nombre, datos: sal, url: url, antes: it.bytes.length, despues: sal.length, quitado: resumen(it.r), ia: it.r.ia, resto: resumen(v).concat(v.ia) });
+        });
+      });
+    }, Promise.resolve()).then(mostrarSalida, function (e) { aviso('No se pudo limpiar: ' + (e && e.message ? e.message : 'error')); pintarLista(); });
+  }
+  function mostrarSalida() {
+    var h = '', todas = true;
+    salida.forEach(function (s) {
+      var ok = !s.resto.length; if (!ok) todas = false;
+      var l = ok ? '<b>Se limpió:</b> ' + (s.quitado.length ? s.quitado.map(esc).join(', ') : 'marcas de IA') : '<b class="mas">No se pudo limpiar todo. Quedó: ' + s.resto.map(esc).join(', ') + '</b>';
+      var dif = s.antes - s.despues;
+      h += '<li class="cv-it"><span class="cv-th pd-ext" aria-hidden="true">' + (ok ? '✓' : '!') + '</span><p class="cv-n">' + esc(s.nombre) + '</p><p class="cv-m">' + l + '<br>' + peso(s.antes) + ' → ' + peso(s.despues) + (dif > 0 ? ' (−' + peso(dif) + ')' : '') + '</p><span class="cv-b"><a class="cv-d" href="' + s.url + '" download="' + esc(s.nombre) + '" aria-label="Descargar ' + esc(s.nombre) + '">Descargar</a></span></li>';
+    });
+    el.salLista.innerHTML = h;
+    el.zip.hidden = salida.length < 2;
+    el.lista.innerHTML = ''; el.acc.hidden = true; el.ver.hidden = true; el.sal.hidden = false;
+    var sinIA = items.filter(function (x) { return !x.error && !conIA(x); }).length;
+    el.res.textContent = (todas ? 'Listo: ' : 'Atención: ') + (salida.length === 1 ? 'se limpió 1 imagen' : 'se limpiaron ' + salida.length + ' imágenes') + (todas ? ' y no quedó ninguna marca.' : ', pero en alguna quedaron datos.') + (sinIA ? ' ' + sinIA + (sinIA === 1 ? ' imagen sin IA no se tocó.' : ' imágenes sin IA no se tocaron.') : '');
+    el.sal.hidden = false;
+  }
+
+  el.file.addEventListener('change', function () { empezar(el.file.files); el.file.value = ''; });
+  ['dragenter', 'dragover'].forEach(function (ev) { el.drop.addEventListener(ev, function (e) { e.preventDefault(); el.drop.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (ev) { el.drop.addEventListener(ev, function (e) { e.preventDefault(); el.drop.classList.remove('over'); }); });
+  el.drop.addEventListener('drop', function (e) { empezar(e.dataTransfer && e.dataTransfer.files); });
+  el.go.addEventListener('click', limpiarTodo);
+  el.zip.addEventListener('click', function () {
+    var a = document.createElement('a'), u = URL.createObjectURL(zip(salida.map(function (s) { return { nombre: s.nombre, datos: s.datos }; })));
+    urls.push(u); a.href = u; a.download = 'imagenes-limpias.zip'; document.body.appendChild(a); a.click(); a.remove();
+  });
+})(typeof self !== 'undefined' ? self : this);
