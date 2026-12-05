@@ -1,5 +1,5 @@
 /* qfadesign · Limpiar etiquetas de ia (Herramientas)
-   Borra C2PA (Content Credentials), XMP, EXIF, IPTC y textos incrustados de JPG, PNG y WebP.
+   Borra C2PA (Content Credentials), XMP, EXIF, IPTC y textos incrustados de JPG, PNG y WebP, y las credenciales/metadatos de videos MP4, MOV y M4V.
    NO vuelve a comprimir ni a dibujar la imagen: solo se sacan bloques de datos del archivo y el resto se copia byte a byte,
    por eso los píxeles quedan idénticos. Todo corre en el dispositivo (no se sube nada).
    Estructura: 1) motor (analizar / limpiar)  2) .zip  3) interfaz. */
@@ -237,10 +237,97 @@
     return r;
   }
 
+
+  /* ───────── Video MP4 / MOV / M4V ─────────
+     No se vuelve a codificar nada: imagen y sonido quedan idénticos. Los bloques de datos (C2PA, XMP, ubicación, textos del dispositivo)
+     se tapan con un bloque 'free' del mismo tamaño, así no se mueve ningún byte y el video sigue reproduciéndose igual.
+     Solo lee los encabezados y los bloques chicos: el video entero nunca se carga en memoria. */
+  var UU_C2PA = 'd8fec3d61b0e483c92975828877ec481', UU_XMP = 'be7acfcb97a942e89c71999491e3afac', MAX_MOOV = 64 * 1048576;
+  function hex(u8, a, n) { var s = ''; for (var i = a; i < a + n; i++) s += ('0' + u8[i].toString(16)).slice(-2); return s; }
+  function leer(f, a, n) { return f.slice(a, a + n).arrayBuffer().then(function (b) { return new Uint8Array(b); }); }
+  function C2(r) { if (r.ia.indexOf('Credenciales de contenido (C2PA)') < 0) r.ia.push('Credenciales de contenido (C2PA)'); }
+  function video(f) {
+    var r = nuevo('mp4'), cortes = [], texto = '', tam = f.size, ultimoMdat = 0, hayMoov = false, pasos = [];
+    function caja(m, o, fin, base) { /* lee un encabezado de caja dentro del buffer m */
+      var s = u32(m, o, false), hl = 8;
+      if (s === 1) { s = u32(m, o + 12, false); hl = 16; } else if (s === 0) s = fin - o;
+      if (s < hl || o + s > fin) return null;
+      return { t: ascii(m, o + 4, 4), a: base + o, b: base + o + s, o: o, hl: hl, s: s };
+    }
+    function quitar(c, top) { cortes.push({ a: c.a, b: c.b, hl: c.hl, s: c.s, top: !!top }); }
+    function hijos(m, d, e, base, nivel) {
+      var o = d, c;
+      while (o + 8 <= e && (c = caja(m, o, e, base))) {
+        var cuerpo = m.subarray(c.o + c.hl, c.o + c.s);
+        if (c.t === 'trak') hijos(m, c.o + c.hl, c.o + c.s, base, 'trak');
+        else if (c.t === 'udta') hijos(m, c.o + c.hl, c.o + c.s, base, 'udta');
+        else if (c.t === 'meta' && nivel !== 'udta') { /* metadatos de QuickTime / iTunes (ubicación, marca, modelo, software…) */
+          var tx = latin1(cuerpo.subarray(0, 262144)); texto += ' ' + tx;
+          if (/c2pa|jumb/i.test(tx)) { marcar(r, 'C2PA'); C2(r); } else marcar(r, 'Otros datos');
+          if (/location|ISO6709|xyz/i.test(tx)) r.gps = true;
+          quitar(c);
+        } else if (nivel === 'udta' && c.t !== 'chpl') { /* se conservan solo los capítulos */
+          var tt = latin1(cuerpo.subarray(0, 262144)); texto += ' ' + tt;
+          if (c.t === '\xA9xyz') r.gps = true;
+          else if (c.t === 'XMP_') marcar(r, 'XMP');
+          else if (c.t === 'meta') { if (/c2pa|jumb/i.test(tt)) { marcar(r, 'C2PA'); C2(r); } else marcar(r, 'Otros datos'); }
+          else if (c.t !== 'free' && c.t !== 'skip' && c.t !== 'wide') marcar(r, 'Otros datos');
+          if (c.t !== 'free' && c.t !== 'skip' && c.t !== 'wide') quitar(c);
+        }
+        o += c.s;
+      }
+    }
+    function paso(a) {
+      if (a + 8 > tam) return Promise.resolve();
+      return leer(f, a, 32).then(function (h) {
+        var c = caja(h, 0, tam - a, a); if (!c) throw new Error('Video dañado');
+        var sig = Promise.resolve();
+        if (c.t === 'mdat') ultimoMdat = c.b;
+        else if (c.t === 'uuid') {
+          var id = hex(h, c.hl, 16);
+          if (id === UU_C2PA || id === UU_XMP) {
+            marcar(r, id === UU_C2PA ? 'C2PA' : 'XMP'); if (id === UU_C2PA) C2(r); quitar(c, true);
+            sig = leer(f, c.a + c.hl + 16, Math.min(c.s - c.hl - 16, 1048576)).then(function (d) { texto += ' ' + (id === UU_XMP ? utf8(d) : latin1(d)); });
+          }
+        } else if (c.t === 'meta') { /* un 'meta' suelto al principio del archivo: en videos solo trae datos */
+          marcar(r, 'Otros datos'); quitar(c, true);
+          sig = leer(f, c.a + c.hl, Math.min(c.s - c.hl, 262144)).then(function (d) { var tx = latin1(d); texto += ' ' + tx; if (/c2pa|jumb/i.test(tx)) { marcar(r, 'C2PA'); C2(r); } });
+        } else if (c.t === 'moov') {
+          hayMoov = true; if (c.s > MAX_MOOV) throw new Error('Video demasiado complejo');
+          sig = leer(f, c.a, c.s).then(function (m) { hijos(m, c.hl, c.s, c.a, 'moov'); });
+        } else if (c.t === 'ftyp' && ascii(h, 8, 4) === 'qt  ') r.fmt = 'mov';
+        return sig.then(function () { return paso(c.b); });
+      });
+    }
+    return paso(0).then(function () {
+      if (!hayMoov) throw new Error('Formato no compatible (usá JPG, PNG, WebP, MP4 o MOV)');
+      buscarIA(texto, r.ia);
+      if (cortes.length) r.hallado.length || marcar(r, 'Otros datos');
+      r.video = true;
+      r.limpiar = function () {
+        var orden = cortes.slice().sort(function (x, y) { return x.a - y.a; }), piezas = [], p = 0, i, c;
+        for (i = 0; i < orden.length; i++) {
+          c = orden[i]; if (c.a < p) continue;
+          piezas.push(f.slice(p, c.a));
+          if (c.top && c.a >= ultimoMdat) { p = c.b; continue; } /* detrás de todo el video: se saca de verdad */
+          var hd = new Uint8Array(c.hl); /* en el medio: se tapa con 'free' para no mover nada */
+          if (c.hl === 8) { hd[0] = c.s >>> 24; hd[1] = (c.s >> 16) & 255; hd[2] = (c.s >> 8) & 255; hd[3] = c.s & 255; }
+          else { hd[3] = 1; hd[12] = c.s >>> 24; hd[13] = (c.s >> 16) & 255; hd[14] = (c.s >> 8) & 255; hd[15] = c.s & 255; }
+          hd[4] = 0x66; hd[5] = 0x72; hd[6] = 0x65; hd[7] = 0x65;
+          piezas.push(hd, new Uint8Array(c.b - c.a - c.hl)); p = c.b;
+        }
+        piezas.push(f.slice(p));
+        return new Blob(piezas, { type: r.fmt === 'mov' ? 'video/quicktime' : 'video/mp4' });
+      };
+      return r;
+    });
+  }
+
   /* ───────── API del motor ───────── */
   function analizar(u8) {
+    if (typeof Blob !== 'undefined' && u8 instanceof Blob) return video(u8);
     var r = jpeg(u8) || png(u8) || webp(u8);
-    if (!r) return Promise.reject(new Error('Formato no compatible (usá JPG, PNG o WebP)'));
+    if (!r) return Promise.reject(new Error('Formato no compatible (usá JPG, PNG, WebP, MP4 o MOV)'));
     return (r.listo || Promise.resolve()).then(function () { return r; });
   }
   function resumen(r) {
@@ -276,7 +363,7 @@
   /* ───────── interfaz ───────── */
   if (typeof document === 'undefined' || !document.getElementById('lmFile')) return;
   var $ = function (id) { return document.getElementById(id); };
-  var MAX_N = 40, MAX_B = 60 * 1048576, OP = { icc: true, orientacion: true }; /* siempre se conservan el perfil de color y la orientación */
+  var MAX_N = 40, MAX_B = 60 * 1048576, MAX_V = 2 * 1073741824, OP = { icc: true, orientacion: true }; /* siempre se conservan el perfil de color y la orientación */
   var items = [], salida = [], urls = [], gen = 0; /* gen: cada "borrar" o carga nueva lo sube y corta lo que estaba en curso */
   var el = { drop: $('lmDrop'), file: $('lmFile'), lista: $('lmLista'), ver: $('lmVeredicto'), acc: $('lmAcc'), go: $('lmGo'), msg: $('lmMsg'), sal: $('lmSalidaBox'), salLista: $('lmSalida'), zip: $('lmZip'), res: $('lmRes'), borrar: $('lmBorrar'), borrarBox: $('lmBorrarBox'), estado: $('lmEstado') };
 
@@ -287,7 +374,9 @@
     return (b / 1048576).toLocaleString('es-AR', { maximumFractionDigits: 2 }) + ' MB';
   }
   function aviso(t) { el.msg.hidden = !t; el.msg.textContent = t || ''; }
-  function mime(f) { return f === 'png' ? 'image/png' : f === 'webp' ? 'image/webp' : 'image/jpeg'; }
+  function mime(f) { return f === 'png' ? 'image/png' : f === 'webp' ? 'image/webp' : f === 'mov' ? 'video/quicktime' : f === 'mp4' ? 'video/mp4' : 'image/jpeg'; }
+  function esVideo(f) { return /^video\//.test(f.type) || /\.(mp4|m4v|mov)$/i.test(f.name); }
+  function hayVideo() { return items.some(function (x) { return x.video; }); }
   function soltarUrls() { urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; }
   function soltarUrl(u) { if (!u) return; URL.revokeObjectURL(u); var k = urls.indexOf(u); if (k >= 0) urls.splice(k, 1); }
   function anunciar(t) { el.estado.textContent = ''; setTimeout(function () { el.estado.textContent = t; }, 30); }
@@ -311,29 +400,36 @@
     items.forEach(function (it, n) {
       if (it.error) { h += '<li class="cv-it err"><span class="cv-th pd-ext" aria-hidden="true">!</span><p class="cv-n">' + esc(it.nombre) + '</p><p class="cv-m">' + esc(it.error) + '</p>' + botonQuitar('data-q', n, it.nombre) + '</li>'; return; }
       var si = conIA(it), estado = si ? '<span class="lm-t ia">' + IC_IA + 'Se detectó IA</span><span class="lm-ia">' + it.r.ia.map(esc).join(' · ') + '</span>' : '<span class="lm-t no">' + IC_OK + 'No se detectó IA</span>';
-      h += '<li class="cv-it ' + (si ? 'lm-si' : 'lm-no') + '"><img class="cv-th" src="' + it.miniatura + '" alt=""><p class="cv-n">' + esc(it.nombre) + '</p><p class="cv-m">' + peso(it.bytes.length) + ' · ' + it.r.fmt.toUpperCase() + '<span class="lm-tags">' + estado + '</span></p>' + botonQuitar('data-q', n, it.nombre) + '</li>';
+      h += '<li class="cv-it ' + (si ? 'lm-si' : 'lm-no') + '">' + (it.video ? '<video class="cv-th" src="' + it.miniatura + '#t=0.1" muted playsinline preload="metadata" aria-hidden="true"></video>' : '<img class="cv-th" src="' + it.miniatura + '" alt="">') + '<p class="cv-n">' + esc(it.nombre) + '</p><p class="cv-m">' + peso(it.bytes.length) + ' · ' + (it.video ? 'VIDEO ' : '') + it.r.fmt.toUpperCase() + '<span class="lm-tags">' + estado + '</span></p>' + botonQuitar('data-q', n, it.nombre) + '</li>';
     });
     el.lista.innerHTML = h; el.borrarBox.hidden = !items.length;
     if (buenos.length) {
-      var n = buenos.length, t, sub;
-      if (!ia.length) { t = n === 1 ? 'No se detectó IA' : 'No se detectó IA en ninguna imagen'; sub = n === 1 ? 'Esta imagen no tiene etiquetas de IA: no hace falta limpiarla.' : 'Revisamos ' + n + ' imágenes y ninguna tiene etiquetas de IA.'; banner(el.ver, 'no', t, sub); }
+      var n = buenos.length, t, sub, v = hayVideo();
+      if (!ia.length) { t = n === 1 ? 'No se detectó IA' : v ? 'No se detectó IA en ningún archivo' : 'No se detectó IA en ninguna imagen'; sub = n === 1 ? (v ? 'Este archivo no tiene etiquetas de IA: no hace falta limpiarlo.' : 'Esta imagen no tiene etiquetas de IA: no hace falta limpiarla.') : 'Revisamos ' + n + (v ? ' archivos y ninguno tiene etiquetas de IA.' : ' imágenes y ninguna tiene etiquetas de IA.'); banner(el.ver, 'no', t, sub); }
       else {
-        t = n === 1 ? 'Se detectó IA' : ia.length === n ? 'Se detectó IA en las ' + n + ' imágenes' : 'Se detectó IA en ' + ia.length + ' de ' + n + ' imágenes';
-        sub = n === 1 ? 'Esta imagen tiene etiquetas de IA. Tocá el botón para borrarlas.' : 'Las que tienen IA están marcadas. Las demás no se tocan.';
+        t = n === 1 ? 'Se detectó IA' : ia.length === n ? 'Se detectó IA en ' + (v ? 'los ' + n + ' archivos' : 'las ' + n + ' imágenes') : 'Se detectó IA en ' + ia.length + ' de ' + n + (v ? ' archivos' : ' imágenes');
+        sub = n === 1 ? (v ? 'Este archivo tiene etiquetas de IA. Tocá el botón para borrarlas.' : 'Esta imagen tiene etiquetas de IA. Tocá el botón para borrarlas.') : v ? 'Los que tienen IA están marcados. Los demás no se tocan.' : 'Las que tienen IA están marcadas. Las demás no se tocan.';
         banner(el.ver, 'ia', t, sub);
       }
     } else { el.ver.hidden = true; }
     el.acc.hidden = !ia.length;
     el.go.disabled = !ia.length;
-    el.go.textContent = ia.length > 1 ? 'Limpiar etiquetas de ia de ' + ia.length + ' imágenes' : 'Limpiar etiquetas de ia';
+    el.go.textContent = ia.length > 1 ? 'Limpiar etiquetas de ia de ' + ia.length + (hayVideo() ? ' archivos' : ' imágenes') : 'Limpiar etiquetas de ia';
   }
   function empezar(files) {
     aviso(''); files = Array.prototype.slice.call(files || []);
     if (!files.length) return;
     var g = ++gen; soltarUrls(); items = []; salida = []; el.sal.hidden = true; el.salLista.innerHTML = ''; el.zip.hidden = true; el.lista.innerHTML = ''; el.borrarBox.hidden = false;
-    if (files.length > MAX_N) { aviso('Podés revisar hasta ' + MAX_N + ' imágenes a la vez: tomé las primeras ' + MAX_N + '.'); files = files.slice(0, MAX_N); }
+    if (files.length > MAX_N) { aviso('Podés revisar hasta ' + MAX_N + ' archivos a la vez: tomé los primeros ' + MAX_N + '.'); files = files.slice(0, MAX_N); }
     el.ver.hidden = false; el.ver.className = 'lm-ver buscando'; el.ver.innerHTML = '<span class="lm-vt"><strong>Buscando etiquetas de IA…</strong></span>'; el.acc.hidden = true;
     Promise.all(files.map(function (f) {
+      if (esVideo(f)) {
+        if (f.size > MAX_V) return Promise.resolve({ nombre: f.name, error: 'Pesa más de 2 GB.' });
+        return analizar(f).then(function (r) {
+          var u = URL.createObjectURL(f); urls.push(u);
+          return { nombre: f.name, file: f, video: true, bytes: { length: f.size }, r: r, miniatura: u };
+        }).catch(function (e) { return { nombre: f.name, error: e && e.message ? e.message : 'No se pudo leer.' }; });
+      }
       if (f.size > MAX_B) return Promise.resolve({ nombre: f.name, error: 'Pesa más de 60 MB.' });
       return f.arrayBuffer().then(function (ab) {
         var u8 = new Uint8Array(ab);
@@ -356,10 +452,10 @@
         var sal = it.r.limpiar(OP);
         return analizar(sal).then(function (v) {
           if (g !== gen) return;
-          var m = it.nombre.lastIndexOf('.'), base = m > 0 ? it.nombre.slice(0, m) : it.nombre, ext = it.r.fmt === 'jpg' ? '.jpg' : '.' + it.r.fmt;
+          var m = it.nombre.lastIndexOf('.'), base = m > 0 ? it.nombre.slice(0, m) : it.nombre, ext = it.video ? (/\.[a-z0-9]+$/i.exec(it.nombre) || ['.' + it.r.fmt])[0].toLowerCase() : it.r.fmt === 'jpg' ? '.jpg' : '.' + it.r.fmt;
           var nombre = base + '-limpio' + ext, n = 2; while (hechos.indexOf(nombre) >= 0) nombre = base + '-limpio-' + n++ + ext; hechos.push(nombre);
           var url = URL.createObjectURL(new Blob([sal], { type: mime(it.r.fmt) })); urls.push(url);
-          salida.push({ nombre: nombre, datos: sal, url: url, antes: it.bytes.length, despues: sal.length, quitado: resumen(it.r), ia: it.r.ia, resto: resumen(v).concat(v.ia) });
+          salida.push({ nombre: nombre, video: !!it.video, datos: sal, url: url, antes: it.bytes.length, despues: sal.length || sal.size, quitado: resumen(it.r), ia: it.r.ia, resto: resumen(v).concat(v.ia) });
         });
       });
     }, Promise.resolve()).then(function () { if (g === gen) mostrarSalida(); }, function (e) { if (g !== gen) return; aviso('No se pudieron limpiar las etiquetas: ' + (e && e.message ? e.message : 'error')); pintarLista(); });
@@ -373,10 +469,10 @@
       h += '<li class="cv-it ' + (ok ? 'lm-no' : 'lm-si') + '"><span class="cv-th pd-ext" aria-hidden="true">' + (ok ? '✓' : '!') + '</span><p class="cv-n">' + esc(s.nombre) + '</p><p class="cv-m">' + l + '<br>' + peso(s.antes) + ' → ' + peso(s.despues) + (dif > 0 ? ' (−' + peso(dif) + ')' : '') + '</p><span class="cv-b"><a class="cv-d" href="' + s.url + '" download="' + esc(s.nombre) + '" aria-label="Descargar ' + esc(s.nombre) + '">Descargar</a><button class="lm-x" type="button" data-qs="' + k + '" aria-label="Quitar ' + esc(s.nombre) + '">Quitar</button></span></li>';
     });
     el.salLista.innerHTML = h;
-    el.zip.hidden = salida.length < 2;
+    var imgs = salida.filter(function (s) { return !s.video; }).length; el.zip.hidden = imgs < 2; el.zip.textContent = imgs < salida.length ? 'Descargar imágenes (.zip)' : 'Descargar todo (.zip)';
     el.lista.innerHTML = ''; el.acc.hidden = true; el.ver.hidden = true; el.sal.hidden = false; el.borrarBox.hidden = false;
     var sinIA = items.filter(function (x) { return !x.error && !conIA(x); }).length;
-    banner(el.res, todas ? 'no' : 'ia', todas ? 'Listo: ya no hay etiquetas de IA' : 'Atención: en alguna quedaron datos', (salida.length === 1 ? 'Se limpió 1 imagen' : 'Se limpiaron ' + salida.length + ' imágenes') + (todas ? ' y no quedó ninguna marca.' : ', pero en alguna quedaron datos.') + (sinIA ? ' ' + sinIA + (sinIA === 1 ? ' imagen sin IA no se tocó.' : ' imágenes sin IA no se tocaron.') : ''));
+    banner(el.res, todas ? 'no' : 'ia', todas ? 'Listo: ya no hay etiquetas de IA' : 'Atención: en alguna quedaron datos', (salida.length === 1 ? (hayVideo() ? 'Se limpió 1 archivo' : 'Se limpió 1 imagen') : 'Se limpiaron ' + salida.length + (hayVideo() ? ' archivos' : ' imágenes')) + (todas ? ' y no quedó ninguna marca.' : ', pero en alguna quedaron datos.') + (sinIA ? ' ' + sinIA + (hayVideo() ? (sinIA === 1 ? ' archivo sin IA no se tocó.' : ' archivos sin IA no se tocaron.') : (sinIA === 1 ? ' imagen sin IA no se tocó.' : ' imágenes sin IA no se tocaron.')) : ''));
     el.sal.hidden = false;
   }
 
@@ -399,7 +495,7 @@
     if (!salida.length) borrarTodo(); else { mostrarSalida(); anunciar('Se quitó ' + s.nombre + '.'); }
   });
   el.zip.addEventListener('click', function () {
-    var a = document.createElement('a'), u = URL.createObjectURL(zip(salida.map(function (s) { return { nombre: s.nombre, datos: s.datos }; })));
+    var a = document.createElement('a'), u = URL.createObjectURL(zip(salida.filter(function (s) { return !s.video; }).map(function (s) { return { nombre: s.nombre, datos: s.datos }; })));
     urls.push(u); a.href = u; a.download = 'imagenes-limpias.zip'; document.body.appendChild(a); a.click(); a.remove();
   });
 })(typeof self !== 'undefined' ? self : this);

@@ -48,3 +48,5 @@
 .lm-borrar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:clamp(18px,2.4vw,28px);padding-top:clamp(14px,1.8vw,20px);border-top:1px solid rgba(255,255,255,.18)}
 .lm-borrar p{font-size:13px;line-height:1.35;color:rgba(255,255,255,.78);max-width:46ch}
 .lm-borrar[hidden]{display:none}
+
+.lm video.cv-th{display:block;background:#0a1a33;pointer-events:none}
