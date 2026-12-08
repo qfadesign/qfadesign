@@ -3,6 +3,8 @@
    Si FORMSPREE_ID queda vacío, usa FormSubmit (la primera vez manda un mail de activación a la casilla de destino).
    Si el envío falla (sin internet, bloqueador, etc.) se ofrece abrir la app de correo como plan B. */
 (() => {
+  const EN = document.documentElement.lang === 'en';
+  const t = (es, en) => (EN ? en : es);
   const FORMSPREE_ID = 'mwlvbvry';
   const DESTINO = 'qfadesignn@gmail.com';
   const form = document.getElementById('consulta');
@@ -25,11 +27,11 @@
   const acc = [...form.querySelectorAll('details.gf-acc')];
   const resumen = (d) => {
     const q = d.dataset.q;
-    let t = '';
-    if (q === 'mensaje') t = form.mensaje.value.trim().replace(/\s+/g, ' ');
-    else t = marcadas(q).join(' · ');
-    d.querySelector('.gf-res').textContent = t || 'Sin elegir';
-    d.classList.toggle('gf-hecho', !!t);
+    let txt = '';
+    if (q === 'mensaje') txt = form.mensaje.value.trim().replace(/\s+/g, ' ');
+    else txt = marcadas(q).join(' · ');
+    d.querySelector('.gf-res').textContent = txt || t('Sin elegir', 'Not chosen');
+    d.classList.toggle('gf-hecho', !!txt);
   };
   const refrescar = () => acc.forEach(resumen);
   acc.forEach((d) => d.addEventListener('toggle', () => {
@@ -62,17 +64,17 @@
       presupuesto: marcadas('presupuesto')[0] || '',
       detalles: form.mensaje.value.trim(),
     };
-    const l = ['Responder por: ' + (porIg() ? 'Instagram (@' + usuarioIg() + ')' : 'Mail')];
-    if (r.necesita) l.push('Necesita: ' + r.necesita);
-    if (r.etapa) l.push('Punto del proyecto: ' + r.etapa);
-    if (r.plazo) l.push('Plazo: ' + r.plazo);
-    if (r.presupuesto) l.push('Presupuesto: ' + r.presupuesto);
-    if (r.detalles) l.push('', 'Detalles:', r.detalles);
+    const l = [t('Responder por: ', 'Reply via: ') + (porIg() ? 'Instagram (@' + usuarioIg() + ')' : t('Mail', 'Email'))];
+    if (r.necesita) l.push(t('Necesita: ', 'Needs: ') + r.necesita);
+    if (r.etapa) l.push(t('Punto del proyecto: ', 'Project stage: ') + r.etapa);
+    if (r.plazo) l.push(t('Plazo: ', 'Timeline: ') + r.plazo);
+    if (r.presupuesto) l.push(t('Presupuesto: ', 'Budget: ') + r.presupuesto);
+    if (r.detalles) l.push('', t('Detalles:', 'Details:'), r.detalles);
     r.texto = l.join('\n');
     return r;
   };
   const mailto = () => {
-    const asunto = 'Consulta de ' + form.nombre.value.trim() + ' · qfadesign.com';
+    const asunto = t('Consulta de ', 'Inquiry from ') + form.nombre.value.trim() + ' · qfadesign.com';
     const cuerpo = `${respuestas().texto}\n\n— ${form.nombre.value.trim()}\n${porIg() ? '@' + usuarioIg() + ' (Instagram)' : form.email.value.trim()}`;
     return `mailto:${DESTINO}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
   };
@@ -81,7 +83,7 @@
     aviso.textContent = msg + ' ';
     const a = document.createElement('a');
     a.href = mailto();
-    a.textContent = 'Escribime desde tu app de correo';
+    a.textContent = t('Escribime desde tu app de correo', 'Write to me from your email app');
     aviso.appendChild(a);
   };
 
@@ -90,14 +92,14 @@
     if (enviando) return;
 
     // Campo trampa para bots: si viene lleno, se simula éxito y no se envía nada.
-    if (form._honey && form._honey.value) { decir('¡Gracias! Recibí tu consulta.', 'ok'); return; }
+    if (form._honey && form._honey.value) { decir(t('¡Gracias! Recibí tu consulta.', 'Thanks! I got your inquiry.'), 'ok'); return; }
 
     const campos = [
-      [form.nombre, !form.nombre.value.trim(), 'Escribí tu nombre.'],
+      [form.nombre, !form.nombre.value.trim(), t('Escribí tu nombre.', 'Please enter your name.')],
       porIg()
-        ? [form.instagram, !/^[A-Za-z0-9._]{1,30}$/.test(usuarioIg()), 'Revisá tu usuario de Instagram, por ejemplo @tuusuario.']
-        : [form.email, !/^\S+@\S+\.\S+$/.test(form.email.value.trim()), 'Revisá tu mail, parece que le falta algo.'],
-      [form.querySelector('details.gf-acc'), !(marcadas('necesita').length || form.mensaje.value.trim()), 'Elegí qué necesitás o contame un poco tu consulta.'],
+        ? [form.instagram, !/^[A-Za-z0-9._]{1,30}$/.test(usuarioIg()), t('Revisá tu usuario de Instagram, por ejemplo @tuusuario.', 'Check your Instagram username, for example @yourusername.')]
+        : [form.email, !/^\S+@\S+\.\S+$/.test(form.email.value.trim()), t('Revisá tu mail, parece que le falta algo.', 'Check your email, it looks like something is missing.')],
+      [form.querySelector('details.gf-acc'), !(marcadas('necesita').length || form.mensaje.value.trim()), t('Elegí qué necesitás o contame un poco tu consulta.', 'Pick what you need or tell me a bit about your inquiry.')],
     ];
     campos.forEach(([c, mal]) => c.setAttribute && c.tagName !== 'DETAILS' && c.setAttribute('aria-invalid', mal ? 'true' : 'false'));
     const mal = campos.find(([, m]) => m);
@@ -107,13 +109,13 @@
     let exito = false;
     boton.classList.add('go');            // el botón se achica a un círculo
     boton.setAttribute('aria-busy', 'true');
-    decir('Enviando tu consulta…');
+    decir(t('Enviando tu consulta…', 'Sending your inquiry…'));
 
     const ctrl = new AbortController();
     const corte = setTimeout(() => ctrl.abort(), 15000);
     try {
       const R = respuestas(), ig = porIg(), nombre = form.nombre.value.trim(), email = ig ? '' : form.email.value.trim(), mensaje = R.texto;
-      const asuntoMail = 'Consulta de ' + nombre + ' · qfadesign.com';
+      const asuntoMail = t('Consulta de ', 'Inquiry from ') + nombre + ' · qfadesign.com';
       const url = FORMSPREE_ID
         ? 'https://formspree.io/f/' + encodeURIComponent(FORMSPREE_ID)
         : 'https://formsubmit.co/ajax/' + encodeURIComponent(DESTINO);
@@ -133,12 +135,12 @@
         campos.forEach(([c]) => c.removeAttribute && c.removeAttribute('aria-invalid'));
         setTimeout(() => { aplicarRespuesta(); refrescar(); acc.forEach((d, i) => { d.open = i === 0; }); }, 0);
         exito = true;
-        decir(ig ? '¡Listo! Recibí tu consulta y te escribo por Instagram lo antes posible.' : '¡Listo! Recibí tu consulta y te respondo por mail lo antes posible.', 'ok');
+        decir(ig ? t('¡Listo! Recibí tu consulta y te escribo por Instagram lo antes posible.', "Done! I got your inquiry and I'll message you on Instagram as soon as I can.") : t('¡Listo! Recibí tu consulta y te respondo por mail lo antes posible.', "Done! I got your inquiry and I'll reply by email as soon as I can."), 'ok');
       } else {
-        planB('No pude enviar la consulta desde acá.');
+        planB(t('No pude enviar la consulta desde acá.', "I couldn't send your inquiry from here."));
       }
     } catch (_) {
-      planB('No pude enviar la consulta, revisá tu conexión.');
+      planB(t('No pude enviar la consulta, revisá tu conexión.', "I couldn't send your inquiry, check your connection."));
     } finally {
       clearTimeout(corte);
       boton.removeAttribute('aria-busy');
