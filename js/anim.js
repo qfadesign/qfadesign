@@ -137,7 +137,7 @@ document.documentElement.classList.add('js');
     }
     const k=STK[s];
     if(k&&!a.hash&&root.animate){ // página de la barra: sticker grande en el centro (se pega como título en la página nueva)
-      const u=new URL('img/stickers/'+k[0]+'.svg',a.href).href;
+      const u=new URL('/img/stickers/'+(root.lang==='en'&&s!=='portfolio'?'en/':'')+k[0]+'.svg',a.href).href;
       cartel(u,k[1],k[2]).animate([
         {opacity:0,transform:'translateY(40px) scale(.45) rotate(-16deg)'},
         {opacity:1,offset:.5},
