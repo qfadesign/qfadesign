@@ -41,7 +41,7 @@
     });
   }
 
-  if (pf && !reduce) {
+  if (pf && !reduce && pf.querySelector('.pf-stage')) {
     var back = pf.querySelector('.pf-back'), front = pf.querySelector('.pf-front'), fd = pf.querySelector('.pf-fd'), stk = pf.querySelector('.pf-sticky'), stage = pf.querySelector('.pf-stage'),
       hud = pf.querySelector('.pf-hud'), num = pf.querySelector('.pf-num'), bar = pf.querySelector('.pf-bar i'), hint = pf.querySelector('.pf-hint'),
       raf = 0, L = {}, lw = 0, lh = 0, hintTxt = '', lastTint = null,

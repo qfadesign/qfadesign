@@ -68,6 +68,7 @@
     if (hint && deckOn) hint.textContent = canHover ? 'Scrolleá para ver cada proyecto · clic en uno para entrar, o en la carpeta para ver todo' : 'Deslizá para ver cada proyecto · tocá uno para entrar, o la carpeta para ver todo';
     else if (hint) hint.textContent = o.openOn === 'hover' && canHover ? 'Pasá el mouse por la carpeta y elegí un proyecto' : (canHover ? 'Hacé clic en la carpeta y elegí un proyecto' : 'Tocá la carpeta y elegí un proyecto');
 
+    if (hint && document.documentElement.lang === 'en') hint.textContent = canHover ? 'Click the folder and pick a project' : 'Tap the folder and pick a project';
     // ---- layout: abanico (spread) ----
     const pos = []; let repintar = () => {};
     function layout() {
@@ -76,7 +77,7 @@
       // en pantallas angostas la carpeta se achica para entrar
       let tam = Math.min(o.size, Math.max(.7, avail / 300));
       // con grow la carpeta crece hasta el tope que deja la pantalla: que entren la carpeta entera y todas las hojas sin scrollear
-      if (o.grow) { const arriba = scrollY + el.parentElement.getBoundingClientRect().top; tam = Math.min(tam, Math.max(.85, (innerHeight - arriba - 48) / 357)); }
+      if (o.grow) { const arriba = num(d.arriba, scrollY + el.parentElement.getBoundingClientRect().top); /* data-arriba: para cuando la carpeta está más abajo en la página (inicio) */ tam = Math.min(tam, Math.max(.85, (innerHeight - arriba - 48) / 357)); }
       el.style.setProperty('--s', tam.toFixed(3));
       const s = parseFloat(getComputedStyle(el).getPropertyValue('--s')) || o.size;
       const pw = items[0].offsetWidth, ph = items[0].offsetHeight, n = items.length;
