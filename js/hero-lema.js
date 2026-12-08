@@ -6,8 +6,8 @@
   var el=document.querySelector('.hero .intro .titular');
   if(!el||el.querySelector('.hl-vis'))return;
   // renglones (cada uno se ajusta al ancho) y palabras clave (se ensanchan y van en azul)
-  var LINEAS=document.documentElement.lang==='en'?['I\'m Facundo,','visual','communication','designer.']:['Soy Facundo,','diseñador en','Comunicación','Visual.'];
-  var CLAVE={facundo:1,comunicacion:1,visual:1};
+  var LINEAS=document.documentElement.lang==='en'?['I\'m Facundo,','a designer','in Visual','Communication.']:['Soy Facundo,','diseñador en','Comunicación','Visual.'];
+  var CLAVE={facundo:1,comunicacion:1,communication:1,visual:1};
   var norm=function(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/gi,'').toLowerCase()};
   var texto=el.textContent.replace(/\s+/g,' ').trim();
   var vis=document.createElement('span');vis.className='hl-vis';vis.setAttribute('aria-hidden','true');

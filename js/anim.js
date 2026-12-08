@@ -37,12 +37,15 @@ document.documentElement.classList.add('js');
   const PJM={"arbol": [876.26, 331.76], "bleko": [539.83, 530.37], "dulcemente": [666.38, 238.25], "miga": [473.14, 202.94], "ros": [752.51, 269.63], "trazo": [705.83, 152.6], "f1": [840.75, 177.83]};
   // tarjeta del portfolio → proyecto: el degradé con los colores del proyecto crece desde la tarjeta hasta cubrir la pantalla y la marca se agranda en el centro;
   // en la página nueva el degradé se funde con el fondo de la página y la marca se achica hasta quedar como título
+  // precarga las marcas de los proyectos cuando la página está en reposo, así la del cartel ya está lista al tocar una tarjeta
+  const calentar=()=>{if(!document.querySelector('a[href*="proyecto-"]'))return;Object.keys(PJM).forEach(n=>{const i=new Image();i.decoding='async';i.src='/img/marcas/'+n+'.svg'})};
+  addEventListener('load',()=>{(window.requestIdleCallback||setTimeout)(calentar,window.requestIdleCallback?{timeout:2000}:600)});
   const pjAncho=m=>Math.min(root.clientWidth*.8,640,root.clientHeight*.4*m[0]/m[1]);
   const pjCartel=(s,base)=>{
     const n=s.replace('proyecto-',''),g=PJG[n],m=PJM[n];if(!g||!m)return null;
     const W=pjAncho(m),H=W*m[1]/m[0],o=document.createElement('div');o.className='qpj';o.setAttribute('aria-hidden','true');o.style.background=g;
     const l=new Image();l.className='qpj-l'+(n==='f1'?' b':'');l.alt='';l.decoding='sync';l.setAttribute('aria-hidden','true');
-    l.style.cssText='width:'+W+'px;height:'+H+'px;margin:'+(-H/2)+'px 0 0 '+(-W/2)+'px';l.src=new URL('img/marcas/'+n+'.svg',base||location.href).href;
+    l.style.cssText='width:'+W+'px;height:'+H+'px;margin:'+(-H/2)+'px 0 0 '+(-W/2)+'px';l.src='/img/marcas/'+n+'.svg';
     root.appendChild(o);root.appendChild(l);return{o,l,W,H};
   };
   const volarPj=ov=>{
