@@ -32,7 +32,7 @@
     const url=(n,z)=>base+String(n).padStart(2,'0')+(z?'-z':'')+'.webp';
     const mq=matchMedia('(max-width:760px)');
     const maxS=Math.floor(N/2);
-    let single=mq.matches,cur=1,s=0,stage,sheets=[],track,ov,zL,zR,hitL,hitR,bedL,bedR,castL,castR,peeked=null,hov=null,dragging=0,intro=0;
+    let single=mq.matches,cur=1,s=0,stage,sheets=[],track,ov,zL,zR,hitL,hitR,bedL,bedR,castL,castR,peeked=null,hov=null,dragging=0,intro=0,openP=null,rw;
 
     host.classList.add('lp');host.textContent='';
     const wrap=el('div','lp-wrap');
@@ -40,7 +40,8 @@
     const bPrev=el('button','lp-b lp-prev',SV.l+'<span>Anterior</span>');bPrev.type='button';bPrev.setAttribute('aria-label','Página anterior');
     const rng=el('input','lp-rng');rng.type='range';rng.min=1;rng.max=N;rng.value=1;rng.setAttribute('aria-label','Ir a la página');
     const bNext=el('button','lp-b lp-next','<span>Siguiente</span>'+SV.r);bNext.type='button';bNext.setAttribute('aria-label','Página siguiente');
-    bar.append(bPrev,rng,bNext);
+    rw=el('div','lp-rw');rw.innerHTML=SEC.map(([t,a])=>'<i aria-hidden="true" style="--tk:'+((a-1)/Math.max(1,N-1)).toFixed(4)+'"></i>').join('');rw.append(rng);
+    bar.append(bPrev,rw,bNext);
     const meta=el('div','lp-meta');
     const cont=el('p','lp-cont');cont.setAttribute('aria-live','polite');
     const secs=el('div','lp-sec');secs.setAttribute('role','group');secs.setAttribute('aria-label','Ir a una sección');
@@ -58,7 +59,7 @@
 
     /* ---------- construcción según el modo ---------- */
     function build(){
-      wrap.textContent='';sheets=[];
+      wrap.textContent='';sheets=[];openP=null;
       stage=el('div','lp-stage '+(single?'lp-1':'lp-2'));
       stage.style.setProperty('--ar',single?R:2*R);
       ov=el('div','lp-ov');
@@ -68,7 +69,7 @@
         const win=el('div','lp-win');track=el('div','lp-track');
         for(let n=1;n<=N;n++){const f=el('figure','lp-pg');const i=new Image();i.alt=titulo+', página '+n;i.decoding='async';i.draggable=false;i.dataset.src=url(n);f.append(i);track.append(f)}
         win.append(track);stage.append(win);ov.append(zR);stage.append(ov);bindSwipe(win);
-        hint.textContent='Deslizá para pasar de página · Con la lupa ampliás la página';
+        hint.textContent='Deslizá para pasar de página · Lupa para ampliar';
       }else{
         const shift=el('div','lp-shift');
         bedL=el('div','lp-bed l');bedR=el('div','lp-bed r');shift.append(bedL,bedR);
@@ -85,7 +86,7 @@
         [hitL,hitR].forEach(h=>h.type='button');
         hitL.dataset.cursor='Anterior';hitR.dataset.cursor='Siguiente';
         hitL.setAttribute('aria-label','Página anterior');hitR.setAttribute('aria-label','Página siguiente');
-        ov.append(hitL,hitR,zL,zR);stage.append(shift,ov);
+        openP=el('div','lp-open','<span>Abrir el manual '+SV.r+'</span>');ov.append(hitL,hitR,zL,zR,openP);stage.append(shift,ov);
         bindHit(hitR,true);bindHit(hitL,false);
         hint.textContent='Arrastrá una página, tocala o usá las flechas del teclado · Con la lupa ampliás cada página';
       }
@@ -233,13 +234,15 @@
       }
       bPrev.disabled=single?cur<=1:s<=0;bNext.disabled=single?cur>=N:s>=maxS;
       const txt=v.length>1?'Páginas '+v[0]+'–'+v[1]+' de '+N:'Página '+v[0]+' de '+N;
-      cont.textContent=txt;rng.value=v[v.length-1];
+      const l0=v[v.length-1],cs=SEC.find(x=>l0>=x[1]&&l0<=x[2]);
+      cont.textContent=txt+(cs?' · '+(cs[3]||cs[0]):'');rng.value=l0;rw.style.setProperty('--k',((l0-1)/Math.max(1,N-1)).toFixed(4));
+      if(openP)openP.classList.toggle('off',s!==0);
       const last=v[v.length-1];
       secs.querySelectorAll('.lp-c').forEach(c=>c.setAttribute('aria-pressed',last>=+c.dataset.a&&last<=+c.dataset.b?'true':'false'));
       ensure();
     }
     bPrev.addEventListener('click',()=>turn(-1));bNext.addEventListener('click',()=>turn(1));
-    rng.addEventListener('input',()=>{cont.textContent='Ir a la página '+rng.value});
+    rng.addEventListener('input',()=>{cont.textContent='Ir a la página '+rng.value;rw.style.setProperty('--k',((rng.value-1)/Math.max(1,N-1)).toFixed(4))});
     rng.addEventListener('change',()=>goP(+rng.value));
     host.addEventListener('keydown',e=>{
       if(e.target.matches&&e.target.matches('input'))return;
