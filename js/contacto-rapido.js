@@ -9,11 +9,12 @@
 (function(){
   'use strict';
   var nav=document.querySelector('nav');
-  if(!nav||document.body.classList.contains('f-contacto'))return;
-  var links=[].slice.call(nav.querySelectorAll('ul a[href$="contacto"]'));
-  if(!links.length)return;
+  var enContacto=document.body.classList.contains('f-contacto');   // en la página de Contacto solo abren la ventana los botones data-abrir-contacto (la barra no)
+  if(!nav)return;
+  var links=enContacto?[]:[].slice.call(nav.querySelectorAll('ul a[href$="contacto"]'));
+  if(!links.length&&!enContacto)return;
   var EN=document.documentElement.lang==='en',t=function(es,en){return EN?en:es};   // idioma de la página
-  var pagina=links[0].getAttribute('href');                 // "contacto" o "../contacto" según la carpeta
+  var pagina=enContacto?(document.documentElement.lang==='en'?'en/contacto':'contacto'):links[0].getAttribute('href');                 // "contacto" o "../contacto" según la carpeta
   var base=pagina.replace(/(en\/)?contacto$/,'');                  // "" o "../"
   var MAIL='qfadesignn@gmail.com',FORMSPREE_ID='mwlvbvry';
 
@@ -46,6 +47,7 @@
     '</div>'+
    '</div>';
   document.body.appendChild(ov);
+  if(enContacto){var ay=ov.querySelector('.cr-ayuda');if(ay)ay.remove()}   // ya estás en la página con las opciones
   var v=ov.querySelector('.cr-v'),form=ov.querySelector('.cr-f'),aviso=ov.querySelector('.cr-aviso'),
       enviar=ov.querySelector('.cr-enviar'),copiar=ov.querySelector('.cr-copiar'),previo=null,tcopia=0,enviando=false;
 
