@@ -32,8 +32,14 @@
     [/ai[-\s]?generated|generated (by|with|using) ai|made with ai|genai|artificial intelligence/i, 'Etiqueta de IA'],
     [/Steps: \d+, Sampler|Negative prompt:|"class_type"\s*:/i, 'Prompt / parámetros']
   ];
-  function buscarIA(texto, sal) {
+  /* Credenciales "en la nube" de Adobe: el archivo solo lleva el enlace (dcterms:provenance → cai-manifests.adobe.com / urn:c2pa) */
+  var C2PA_NUBE = /cai-manifests\.adobe\.com|urn[:-]c2pa|dcterms:provenance|xmpMM:ManifestStore|c2pa\.(?:actions|assertions|claim)/i;
+  function buscarIA(texto, sal, r) {
     for (var i = 0; i < IA.length; i++) if (IA[i][0].test(texto) && sal.indexOf(IA[i][1]) < 0) sal.push(IA[i][1]);
+    if (C2PA_NUBE.test(texto)) {
+      if (sal.indexOf('Credenciales de contenido (C2PA)') < 0) sal.push('Credenciales de contenido (C2PA)');
+      if (r) marcar(r, 'C2PA');
+    }
   }
 
   /* ───────── EXIF (TIFF) mínimo: campos de texto, GPS y orientación ───────── */
@@ -113,7 +119,7 @@
       segs.push(s); i = fin;
       if (m === 0xDA) { cola = i; break; }
     }
-    buscarIA(texto, r.ia);
+    buscarIA(texto, r.ia, r);
     r.limpiar = function (op) {
       var partes = [], ori = op.orientacion !== false && r.orientacion > 1, puesto = !ori, k;
       partes.push(u8.subarray(0, 2));
@@ -182,7 +188,7 @@
     var cola = i;
     r.listo = Promise.all(pend).then(function (ds) {
       for (var k = 0; k < ds.length; k++) if (ds[k]) texto += ' ' + utf8(ds[k]);
-      buscarIA(texto, r.ia);
+      buscarIA(texto, r.ia, r);
     });
     r.limpiar = function (op) {
       var partes = [new Uint8Array(PNG_FIRMA)], ori = op.orientacion !== false && r.orientacion > 1, puesto = !ori;
@@ -214,7 +220,7 @@
       else if (t !== 'VP8 ' && t !== 'VP8L' && t !== 'VP8X' && t !== 'ALPH' && t !== 'ANIM' && t !== 'ANMF') { c.quitar = true; marcar(r, 'Otros datos'); }
       ch.push(c); i = b;
     }
-    buscarIA(texto, r.ia);
+    buscarIA(texto, r.ia, r);
     r.limpiar = function (op) {
       var ori = op.orientacion !== false && r.orientacion > 1, partes = [], k, tieneX = false, iccFuera = false;
       for (k = 0; k < ch.length; k++) {
@@ -301,7 +307,7 @@
     }
     return paso(0).then(function () {
       if (!hayMoov) throw new Error('Formato no compatible (usá JPG, PNG, WebP, MP4 o MOV)');
-      buscarIA(texto, r.ia);
+      buscarIA(texto, r.ia, r);
       if (cortes.length) r.hallado.length || marcar(r, 'Otros datos');
       r.video = true;
       r.limpiar = function () {
