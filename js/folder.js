@@ -78,6 +78,8 @@
       let tam = Math.min(o.size, Math.max(.7, avail / 300));
       // con grow la carpeta crece hasta el tope que deja la pantalla: que entren la carpeta entera y todas las hojas sin scrollear
       if (o.grow) { const arriba = num(d.arriba, scrollY + el.parentElement.getBoundingClientRect().top); /* data-arriba: para cuando la carpeta está más abajo en la página (inicio) */ tam = Math.min(tam, Math.max(.85, (innerHeight - arriba - 48) / 357)); }
+      // en celular la carpeta (y sus hojas) se achica para que se vea entera y con aire (data-mobile: 0–1, por defecto .68)
+      if (innerWidth <= 760) tam *= num(d.mobile, .68);
       el.style.setProperty('--s', tam.toFixed(3));
       const s = parseFloat(getComputedStyle(el).getPropertyValue('--s')) || o.size;
       const pw = items[0].offsetWidth, ph = items[0].offsetHeight, n = items.length;
