@@ -1,0 +1,28 @@
+/* ============================================================
+   HERRAMIENTAS · sección Links: los botones de los links tienen la misma estética que en la home.
+   · Son botones .btn.claro (azul oscuro, píldora, texto crema) y heredan la luz azul que sigue al cursor (hero-botones-luz.css / js/hero-botones-luz.js).
+   · Mismas medidas y tipografía que .lkh .btn de la home (home-mas.css).
+   Para volver atrás: sacá este <link> (bundles.json) y la clase "btn claro" de los links en herramientas.html.
+   ============================================================ */
+html body .hl .enlaces .btn{position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:6px;margin:0;padding:12px 22px;border-radius:99px;border:0;background:var(--nav);color:var(--crema);font-family:var(--f);font-weight:700;font-style:normal;font-size:clamp(14.5px,1.1vw,16px);line-height:1.1;text-decoration:none;transform:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html body .hl .enlaces .btn:hover,html body .hl .enlaces .btn:focus-visible{background:var(--nav);color:#fff;transform:none}
+@media(max-width:480px){html body .hl .enlaces .btn{padding:10px 16px}}
+
+/* ============================================================
+   La tarjeta "Links" completa con la estética de la sección Links de la home (.lkh en home-mas.css):
+   tarjeta de vidrio oscuro con brillo naranja arriba a la derecha, título grande, círculo blanco con + que gira al abrir.
+   Los grupos de adentro (Mockups / Estudios) son la misma familia, más chicos y sin brillo.
+   ============================================================ */
+html body.f-herramientas:not([class*="f-h-"]) .hl.lk{--g:255,128,64;position:relative;isolation:isolate;overflow:hidden;border-radius:24px;color:#fff;border:1px solid rgba(255,255,255,.16);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 14px 34px rgba(0,0,0,.28);transition:border-color .3s,box-shadow .4s}
+html body.f-herramientas .hl.lk::before{content:"";position:absolute;inset:-60% -10% auto auto;width:60%;aspect-ratio:1;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(var(--g),.34),transparent);transition:opacity .4s,scale .6s}
+html body.f-herramientas:not([class*="f-h-"]) .hl.lk:hover,html body.f-herramientas:not([class*="f-h-"]) .hl.lk.open{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border-color:rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 22px 46px rgba(0,0,0,.4),0 0 40px rgba(var(--g),.18)}
+html body.f-herramientas .hl.lk.open::before{scale:1.2}
+html body.f-herramientas .hl.lk>.hl-hd>.hl-btn{border-radius:24px}
+html body.f-herramientas .lk>.hl-hd .hl-d{font-weight:400;font-size:clamp(15px,1.2vw,17px);line-height:1.4;opacity:.9;margin-top:8px}
+html body.f-herramientas:not([class*="f-h-"]) .lk .hl-i{width:52px;height:52px}
+html body.f-herramientas:not([class*="f-h-"]) .lk .hl-i::before,html body.f-herramientas:not([class*="f-h-"]) .lk .hl-i::after{width:20px;height:3px}
+html body.f-herramientas:not([class*="f-h-"]) .lk .hl-sub .hl-i{width:38px;height:38px}
+html body.f-herramientas:not([class*="f-h-"]) .lk .hl-sub .hl-i::before,html body.f-herramientas:not([class*="f-h-"]) .lk .hl-sub .hl-i::after{width:14px;height:2.5px}
+html body.f-herramientas:not([class*="f-h-"]) .lk .hl.hl-sub{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:18px;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+html body.f-herramientas:not([class*="f-h-"]) .lk .hl.hl-sub:hover,html body.f-herramientas:not([class*="f-h-"]) .lk .hl.hl-sub.open{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.22)}
+@media(max-width:480px){html body.f-herramientas:not([class*="f-h-"]) .lk .hl-i{width:44px;height:44px}html body.f-herramientas:not([class*="f-h-"]) .lk .hl-sub .hl-i{width:34px;height:34px}}

@@ -114,7 +114,8 @@
   "herramientas-estetica.css",
   "hero-botones-luz.css",
   "herramientas-filtros.css",
-  "herramientas-secciones.css"
+  "herramientas-secciones.css",
+  "herramientas-links.css"
  ],
  "b-index": [
   "anim.css",
