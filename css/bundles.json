@@ -179,7 +179,8 @@
   "folder.css",
   "botones.css",
   "bajadas.css",
-  "hero-botones-luz.css"
+  "hero-botones-luz.css",
+  "portfolio-hover.css"
  ],
  "b-proyecto": [
   "pages.css",
