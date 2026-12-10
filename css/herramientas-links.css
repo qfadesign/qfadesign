@@ -26,3 +26,19 @@ html body.f-herramientas:not([class*="f-h-"]) .lk .hl-sub .hl-i::before,html bod
 html body.f-herramientas:not([class*="f-h-"]) .lk .hl.hl-sub{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:18px;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
 html body.f-herramientas:not([class*="f-h-"]) .lk .hl.hl-sub:hover,html body.f-herramientas:not([class*="f-h-"]) .lk .hl.hl-sub.open{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.22)}
 @media(max-width:480px){html body.f-herramientas:not([class*="f-h-"]) .lk .hl-i{width:44px;height:44px}html body.f-herramientas:not([class*="f-h-"]) .lk .hl-sub .hl-i{width:34px;height:34px}}
+
+/* Aviso en la barra de búsqueda: "Más abajo: mockups y estudios de diseño" */
+.hb-abajo{margin:0;text-align:center;font-family:var(--f);font-weight:400;font-size:clamp(14px,1.15vw,16px);line-height:1.4;color:rgba(255,255,255,.78)}
+.hb-abajo a{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.45);transition:text-decoration-color .2s}
+.hb-abajo a:hover,.hb-abajo a:focus-visible{text-decoration-color:#fff}
+.hb-abajo a:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:4px}
+.hb-abajo span{display:inline-block;margin-left:.3em;animation:hb-baja 1.8s ease-in-out infinite}
+@keyframes hb-baja{0%,100%{translate:0 0}50%{translate:0 3px}}
+@media(prefers-reduced-motion:reduce){.hb-abajo span{animation:none}}
+/* Una sola tarjeta "Links" (como la de la home): mismos márgenes interiores y botones alineados a la izquierda; adentro, dos grupos. */
+html body.f-herramientas .lk>.hl-hd{margin:0;font-size:inherit}
+html body.f-herramientas:not([class*="f-h-"]) .lk>.hl-hd>.hl-btn{padding:clamp(20px,2.6vw,34px) clamp(22px,3vw,40px);text-align:left}
+.lk-gs{display:grid;gap:clamp(20px,2.4vw,28px);padding:clamp(8px,1vw,14px) clamp(22px,3vw,40px) clamp(22px,2.6vw,32px)}
+html body .lk-g h3{margin:0 0 12px;font-family:var(--f);font-weight:700;font-style:normal;font-size:clamp(15px,1.2vw,17px);line-height:1.2;letter-spacing:0;text-transform:none;text-align:left;color:#fff}
+html body .lk .lk-g .enlaces{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:10px;margin:0;padding:0}
+.lk-g+.lk-g{padding-top:clamp(20px,2.4vw,28px);border-top:1px solid rgba(255,255,255,.14)}
