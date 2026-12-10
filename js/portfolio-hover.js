@@ -1,5 +1,5 @@
 /* Portfolio: al pasar el mouse por la portada de un proyecto, pasan rápido las imágenes de sus marcas con zoom.
-   Cada .pj trae sus imágenes en data-gal (rutas separadas por espacios). Solo con mouse; en celu no hace nada. */
+   Cada .pj trae sus imágenes en data-gal (rutas separadas por espacios) y su marca SVG en data-logo, que queda fija en el centro. Solo con mouse; en celu no hace nada. */
 (()=>{
   const box=document.getElementById('pjs');if(!box)return;
   if(!matchMedia('(hover:hover) and (pointer:fine)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
@@ -14,7 +14,9 @@
     const urls=c.dataset.gal.split(/\s+/).filter(Boolean);if(!urls.length)return;
     const rx=document.createElement('span');rx.className='rx';rx.setAttribute('aria-hidden','true');
     const A=document.createElement('img'),B=document.createElement('img');A.alt=B.alt='';A.decoding=B.decoding='async';
-    rx.append(A,B);wrap.append(rx);
+    rx.append(A,B);
+    if(c.dataset.logo){const L=document.createElement('img');L.className='rx-logo';L.alt='';L.src=c.dataset.logo;rx.append(L)}
+    wrap.append(rx);
     let k=0,t=0,t2=0,run=false;
     const show=()=>{
       if(!run)return;
