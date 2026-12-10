@@ -119,3 +119,22 @@
 .pjs.lista .pj:last-child:not([hidden]){border-bottom:1px solid rgba(255,255,255,.28)}
 /* título con la marca del proyecto: una sola animación (la de .logo); el h1 no se anima aparte */
 .pr-t.pr-t-logo{animation:none}
+
+/* ───────── Portfolio: las tarjetas se ven como las portadas de Jueguitos, en vidrio oscuro ─────────
+   Portada arriba (3:2) y todo el texto abajo, adentro de la tarjeta: nombre y descripción.
+   La vista Lista queda igual (ahí sí se ven el número y la categoría). */
+.pjs:not(.lista) .pj { display: grid; grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-content: start; overflow: hidden; border-radius: 28px; background: linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.015) 55%), rgba(5,9,18,.62); -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3); box-shadow: 0 18px 40px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.16), inset 0 1px 0 rgba(255,255,255,.26); }
+.pjs:not(.lista) .pj:hover, .pjs:not(.lista) .pj:focus-visible { background: linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 55%), rgba(5,9,18,.55); box-shadow: 0 26px 50px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.4), inset 0 1px 0 rgba(255,255,255,.4); }
+.pj-img { position: relative; display: block; grid-row: 1; aspect-ratio: 3/2; overflow: hidden; }
+.pj-img::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg,rgba(255,255,255,.14),transparent 26%), linear-gradient(0deg,rgba(5,9,18,.35),transparent 12%); }
+.pj-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: scale .8s cubic-bezier(.2,.8,.2,1); }
+.pj-img .alt { position: absolute; inset: 0; opacity: 0; transition: opacity .55s, scale .8s cubic-bezier(.2,.8,.2,1); }
+@media (hover:hover) { .pj:hover .pj-img .alt { opacity: 1; } }
+.pj:hover .pj-img img, .pj:focus-visible .pj-img img { scale: 1.07; }
+.pjs:not(.lista) .pj .n, .pjs:not(.lista) .pj .k { display: none; }
+.pjs:not(.lista) .pj .et { position: static; grid-row: 2; text-align: left; padding: clamp(14px,1.6vw,20px) clamp(16px,1.8vw,24px) clamp(16px,1.8vw,22px); background: none; color: #fff; }
+.pjs:not(.lista) .pj h3 { font-size: clamp(20px,2.1vw,28px); line-height: 1.1; }
+.pjs:not(.lista) .pj p { font-size: clamp(14px,1.2vw,17px); margin-top: 4px; opacity: .88; }
+.pjs:not(.lista), .pjs.f:not(.lista) { grid-auto-rows: auto; align-items: start; }
+.pjs.f:not(.lista) .pj { grid-row: auto; }
+.pjs.lista .pj .pj-img { display: none; }

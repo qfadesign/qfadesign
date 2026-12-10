@@ -118,8 +118,8 @@ document.documentElement.classList.add('js');
       // la foto de la tarjeta viaja dentro del degradé y se disuelve despacio: así el color no "pisa" la foto de golpe (la página que se va se desvanece, la foto queda hasta que el degradé la cubre)
       const conFoto=!!pim&&pjc.matches('.pj,.pg-s,.fd-paper')&&getComputedStyle(pim).display!=='none'; // la foto viaja solo si ocupa toda la tarjeta (no en la vista Lista, ni en tarjetas con texto, ni en el link "Próximo proyecto")
       if(conFoto){
-        const fo=(pjc.querySelector('.alt')||pim),cs=getComputedStyle(fo),ph=new Image();ph.alt='';ph.src=fo.currentSrc||fo.src;
-        ph.style.cssText='position:absolute;max-width:none;left:'+pr.left+'px;top:'+pr.top+'px;width:'+pr.width+'px;height:'+pr.height+'px;object-fit:'+(cs.objectFit||'cover')+';object-position:'+(cs.objectPosition||'50% 50%');
+        const fo=(pjc.querySelector('.alt')||pim),cs=getComputedStyle(fo),ph=new Image(),pw=pjc.querySelector('.pj-img'),pf=pw?pw.getBoundingClientRect():pr;ph.alt='';ph.src=fo.currentSrc||fo.src;
+        ph.style.cssText='position:absolute;max-width:none;left:'+pf.left+'px;top:'+pf.top+'px;width:'+pf.width+'px;height:'+pf.height+'px;object-fit:'+(cs.objectFit||'cover')+';object-position:'+(cs.objectPosition||'50% 50%');
         ov.o.appendChild(ph);ph.animate([{opacity:1},{opacity:1,offset:.18},{opacity:0}],{duration:D*.6,easing:'ease-out',fill:'forwards'});
       }
       ov.o.animate([{clipPath:c0},{clipPath:c1}],{duration:D,easing:E,fill:'forwards'});
