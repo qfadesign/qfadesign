@@ -74,3 +74,8 @@ html body .lkh.lkh-fav .lkh-mas{grid-column:1/-1;margin:0;padding-top:16px;borde
 html body .lkh.lkh-fav .lkh-mas a{display:block;text-decoration:none;padding:4px 0}
 html body .lkh.lkh-fav .lkh-mas a:hover{text-decoration:underline}
 @media(max-width:760px){html body .lkh.lkh-fav{grid-template-columns:minmax(0,1fr)}}
+
+.ctf{grid-column:1/-1;text-align:center;color:#fff;padding:clamp(56px,8vw,112px) 0 clamp(16px,3vw,40px)}
+.ctf h2{margin:0;font-family:var(--fh);font-weight:900;font-style:italic;font-size:clamp(34px,6vw,76px);line-height:1;letter-spacing:-.03em;text-wrap:balance}
+.ctf p{margin:16px 0 26px;font-family:var(--f);font-size:clamp(16px,1.4vw,19px);opacity:.85}
+html body .ctf .btn{display:inline-block;margin:0}
