@@ -1,5 +1,5 @@
-/* Pantalla de entrada del inicio: arranca TODO en negro; de a poco el fondo se va tiñendo con el degradé azul de la marca y el "qfadesign" va
-   apareciendo en negro en el centro. Después las letras se abren como una ventana (se ve la web por adentro) y un zoom hacia adentro de las
+/* Pantalla de entrada del inicio: arranca TODO en negro; de a poco el fondo se va tiñendo con el degradé azul de la marca y el "qfadesign" sube
+   en blanco en el centro, con un contador. Después las letras se abren como una ventana (se ve la web por adentro) y un zoom hacia adentro de las
    letras hasta que aparece la web completa.
    Se muestra una vez por visita (sessionStorage). Se salta con un click. No corre si la persona prefiere menos movimiento.
    Tiempos ~35% más rápidos. Si la web tarda en cargar, la espera no queda congelada: la luz sigue moviéndose, las letras "respiran" y aparece una línea finita de progreso. */
@@ -38,9 +38,17 @@
     '<g id="qfa-g">'+PATHS.map(d=>'<path d="'+d+'" fill="#000"/>').join('')+'</g></mask>'+DEFS+'</defs>'+
     '<g mask="url(#qfa-m)">'+CAPAS+'</g>'+
     // letras negras por encima: tapan la ventana (la web) hasta que se abre; el trazo fino evita un borde de la web alrededor
-    '<g id="qfa-o" fill="#000" stroke="#000" stroke-width="2.5" stroke-linejoin="round">'+PATHS.map(d=>'<path d="'+d+'"/>').join('')+'</g></svg>';
+    '<clipPath id="qfa-c"><rect id="qfa-cr" x="0" y="'+(ty+428.28*b*1.1)+'" width="'+vw+'" height="0"/></clipPath>'+
+    '<g id="qfa-w" clip-path="url(#qfa-c)"><g id="qfa-o" fill="#f9fbf2">'+PATHS.map(d=>'<path d="'+d+'"/>').join('')+'</g></g></svg>';
+  // contador de carga
+  const m='clamp(20px,4vw,56px)',h=document.createElement('div');
+  h.style.cssText='position:absolute;inset:0;pointer-events:none;color:#f9fbf2;font:500 13px/1.4 "articulat-cf",system-ui,sans-serif;transition:opacity .25s';
+  h.innerHTML='<span data-n style="position:absolute;left:0;right:0;text-align:center;bottom:calc('+m+' + env(safe-area-inset-bottom,0px));font-size:15px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums">0</span>';
+  c.appendChild(h);
+  const num=h.querySelector('[data-n]');
   root.classList.add('cargando','pausa','con-intro');
   root.appendChild(c);
+  const cr=c.querySelector('#qfa-cr');
   const g=c.querySelector('#qfa-g'),go=c.querySelector('#qfa-o'),az=c.querySelector('#qfa-az'),gl=c.querySelector('#qfa-l'),gd=c.querySelector('#qfa-d');
   const tinte=t=>{const p=Math.min(1,t/2300),e=p*p*(3-2*p),w=Math.sin(t/700)*.04,v=Math.max(0,Math.min(1,(t-2300)/600)), // v: tras el degradé, la luz sigue paseando suave (por si la espera se alarga)
       dx=Math.sin(t/1100)*.05*v,dy=Math.cos(t/1300)*.04*v;
@@ -49,7 +57,7 @@
   tinte(0);
   // z = zoom alrededor del punto (cx,cy)
   const set=(z,cx,cy)=>{const s=b*z,m='matrix('+s+' 0 0 '+s+' '+(cx*(1-z)+z*tx)+' '+(cy*(1-z)+z*ty)+')';g.setAttribute('transform',m);go.setAttribute('transform',m)};
-  set(.9,vw/2,vh/2);
+  set(1,vw/2,vh/2);g.setAttribute('opacity','0');
   // línea finita de progreso debajo de la marca: solo aparece si la web todavía está cargando cuando termina la animación
   const LW=Math.min(W0*.5,280),LY=ty+428.28*b+Math.max(22,vh*.04);
   c.querySelector('svg').insertAdjacentHTML('beforeend','<g id="qfa-p" opacity="0"><rect x="'+(vw-LW)/2+'" y="'+LY+'" width="'+LW+'" height="2" rx="1" fill="#fff" fill-opacity=".16"/><rect id="qfa-pf" x="'+(vw-LW)/2+'" y="'+LY+'" width="0" height="2" rx="1" fill="#fff" fill-opacity=".85"/></g>');
@@ -74,17 +82,19 @@
     const t=now-t0;
     tinte(t);
     const a=Math.min(1,Math.max(0,(t-NEGRO)/(T1-NEGRO)));az.setAttribute('opacity',a*a*(3-2*a)); // el degradé azul aparece de a poco
-    if(t<T1)set(.9+.1*salida(t/T1),vw/2,vh/2);
-    else if(t<T1+HOLD)set(1,vw/2,vh/2);
+    const rv=salida(Math.min(1,Math.max(0,(t-NEGRO)/800))),alto=428.28*b*1.2*rv; // la marca sube desde una línea
+    cr.setAttribute('height',alto);cr.setAttribute('y',ty+428.28*b*1.1-alto);
+    num.textContent=Math.round(Math.min(1,t/(T1+HOLD))*(listo?100:92));
+    if(t<T1+HOLD)set(1,vw/2,vh/2);
     else if(!listo){ // la web todavía carga: las letras respiran y la línea avanza sola (nunca llega al final hasta que carga de verdad)
       if(tw===null)tw=now;const k=now-tw;
-      set(1+.014*Math.sin(k/380),vw/2,vh/2);
+      set(1,vw/2,vh/2);
       pg.setAttribute('opacity',String(Math.min(1,k/350)));
       pr+=(.86-pr)*.035;pf.setAttribute('width',String(LW*pr));
     }
     else{
       if(zs===null){zs=now;if(tw!==null){pf.setAttribute('width',String(LW));pg.style.transition='opacity .25s';pg.setAttribute('opacity','0')}}
-      {const k=Math.min(1,(now-zs)/ABRE);go.setAttribute('opacity',String(1-k*k*(3-2*k)))} // las letras negras se disuelven y dejan ver la web
+      {const k=Math.min(1,(now-zs)/ABRE);const e=k*k*(3-2*k);go.setAttribute('opacity',String(1-e));g.setAttribute('opacity',String(e));h.style.opacity='0';num.textContent='100'} // las letras blancas se vuelven ventana
       const u=Math.min(Math.max((now-zs-ABRE*.45)/T2,0),1);
       set(Math.pow(K,zoom(u)),px,py);
       if(!libre&&u>.35){libre=true;root.classList.remove('pausa')} // arrancan las animaciones del inicio
