@@ -207,11 +207,8 @@
     '#pie .qf-fila{gap:32px 56px;padding-top:40px;padding-bottom:30px}' +
     '#pie .qf-datos{gap:20px 44px}' +
     '#pie .firma{margin:0;padding:12px 24px 40px;line-height:2.1}' +
-    // celular: redes a la izquierda; Mail, Contactate conmigo y Volver arriba a la derecha
-    '@media(max-width:760px){#pie .qf-fila{flex-direction:row;flex-wrap:nowrap;align-items:flex-start;justify-content:space-between;gap:16px;padding:40px 24px 32px}' +
-    '#pie .qf-redes,#pie .qf-datos{display:flex;flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;gap:14px;width:auto}' +
-    '#pie .qf-redes{align-items:flex-start}#pie .qf-datos{align-items:flex-end;text-align:right}' +
-    '#pie .qf-redes a,#pie .qf-datos .qf-pb,#pie .qf-datos .qf-subir{display:flex;align-items:center;min-height:32px;margin:0;padding:0;white-space:nowrap}' +
+    '@media(max-width:700px){#pie .qf-fila{gap:36px;padding-top:44px;padding-bottom:36px}#pie .qf-redes{display:grid;grid-template-columns:auto auto;justify-content:center;justify-items:center;gap:20px 56px}' +
+    '#pie .qf-datos{width:100%;gap:28px 48px}#pie .qf-datos .qf-subir{flex-basis:100%;text-align:center}#pie .qf-datos .qf-subir::after{display:none}' +
     '#pie .firma{padding-bottom:92px}}';
   document.head.appendChild(st);
 
