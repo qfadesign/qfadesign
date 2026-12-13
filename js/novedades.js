@@ -22,7 +22,8 @@
     {t:'JKR',s:'jkrglobal.com',u:'https://www.jkrglobal.com/'},
     {t:'Wolff Olins',s:'wolffolins.com',u:'https://wolffolins.com/'},
     {t:'Accept & Proceed',s:'acceptandproceed.com',u:'https://www.acceptandproceed.com/'},
-    {t:'Buck',s:'buck.co',u:'https://buck.co/'}
+    {t:'Buck',s:'buck.co',u:'https://buck.co/'},
+    {t:'Awwwards',s:'awwwards.com',u:'https://www.awwwards.com/'}
   ];
 
   /* ---------- estilos ---------- */
