@@ -1,10 +1,9 @@
-/* qfadesign — Novedades del diseño: pestaña pegada al borde derecho de la pantalla que, al tocarla, despliega un panel
-   con links a lo último que pasa en el mundo del diseño (identidad, tipografía, color, estudios).
-   Funciona sola: este archivo crea el HTML y sus estilos (no hace falta tocar ningún CSS) y va en todas las páginas.
+/* qfadesign — Inspiración: pestaña pegada al borde derecho de la pantalla que, al tocarla, despliega un panel
+   con los estudios de diseño para inspirarse.
+   Funciona sola: este archivo crea el HTML y sus estilos y va en todas las páginas.
 
-   PARA ACTUALIZAR LAS NOVEDADES: editá solamente la lista NOVEDADES de acá abajo.
-     t = título que se ve · s = de dónde viene (se ve chiquito) · u = link
-   Y cambiá FECHA (el mes que aparece arriba del panel). Se pueden agregar o sacar filas libremente.
+   PARA ACTUALIZAR LOS ESTUDIOS: editá solamente la lista ESTUDIOS de acá abajo (t = nombre · s = dominio · u = link).
+   Las novedades se editan en novedades.html.
 
    Estética: vidrio transparente (como el contacto rápido) y, al pasar el mouse por la pestaña, la X o cada fila,
    el mismo efecto de los botones del hero (luz azul que sigue al cursor, borde que se enciende y resplandor).
@@ -14,13 +13,16 @@
   'use strict';
   if(document.getElementById('nv'))return;
 
-  var FECHA='Diciembre 2026';
-  var NOVEDADES=[
-    {t:'PANTONE® USA | Pantone Color of the Year 2027',s:'pantone.com',u:'https://www.pantone.com/color-of-the-year/2027'},
-    {t:'Hecho a mano y por la tierra - Turner Duckworth',s:'turnerduckworth.co.uk',u:'https://turnerduckworth.co.uk/work/makers-mark/'},
-    {t:'Design Doha Biennial',s:'pentagram.com',u:'https://www.pentagram.com/work/design-doha-biennial'},
-    {t:'Best new typefaces for November 2026, from LED boards to Rio',s:'creativeboom.com',u:'https://www.creativeboom.com/news/best-new-typefaces-november-2026/'},
-    {t:'Verve brands AI startup Zero as an extinction event',s:'creativeboom.com',u:'https://www.creativeboom.com/news/whats-the-answer-to-a-sea-of-lookalike-ai-brands-a-fossilised-typewriter-a-flight-delay-and-some-hand-drawn-cave-art-of-course/'}
+  var EN=/^en/i.test(document.documentElement.lang||'');
+  var TX=EN?{tab:'Inspiration',h:'Get inspired',sub:'Design studios I like',cerrar:'Close inspiration',fav:'my favorite',nueva:'(opens in a new tab)'}
+           :{tab:'Inspiración',h:'Para inspirarte',sub:'Estudios de diseño que me gustan',cerrar:'Cerrar inspiración',fav:'mi favorito',nueva:'(se abre en una pestaña nueva)'};
+  var ESTUDIOS=[
+    {fav:true,t:'Studio Dumbar',s:'studiodumbar.com',u:'https://studiodumbar.com/'},
+    {t:'Pentagram',s:'pentagram.com',u:'https://www.pentagram.com/'},
+    {t:'JKR',s:'jkrglobal.com',u:'https://www.jkrglobal.com/'},
+    {t:'Wolff Olins',s:'wolffolins.com',u:'https://wolffolins.com/'},
+    {t:'Accept & Proceed',s:'acceptandproceed.com',u:'https://www.acceptandproceed.com/'},
+    {t:'Buck',s:'buck.co',u:'https://buck.co/'}
   ];
 
   /* ---------- estilos ---------- */
@@ -47,23 +49,17 @@
   '#nv.nv-on .nv-p{visibility:visible;transition-delay:0s}'+
   '.nv-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 2px 14px}'+
   '.nv-h h2{margin:0;font:900 italic clamp(22px,5.4vw,27px)/1.02 var(--fh,var(--f));letter-spacing:-.01em}'+
-  '.nv-h small{display:block;margin-top:6px;font:500 13px/1 var(--f);letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.66)}'+
+  '.nv-h small{display:block;margin-top:6px;font:400 14px/1.3 var(--f);color:rgba(255,255,255,.66)}'+
   '.nv-x{all:unset;box-sizing:border-box;cursor:pointer;position:relative;isolation:isolate;flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:99px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;transition:transform .18s ease-out,color .25s,border-color .35s ease,box-shadow .45s ease}'+
   '.nv-x:focus-visible{outline:2px solid #fff;outline-offset:2px}'+
   '.nv-x svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}'+
   '.nv-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}'+
-  '.nv-l a{position:relative;isolation:isolate;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);color:inherit;text-decoration:none;transition:transform .3s cubic-bezier(.34,1.56,.64,1),color .25s,border-color .35s ease,box-shadow .45s ease,text-shadow .35s ease}'+
+  '.nv-l a{position:relative;isolation:isolate;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);color:inherit;text-decoration:none;transition:transform .3s cubic-bezier(.34,1.56,.64,1),color .25s,border-color .35s ease,box-shadow .45s ease,text-shadow .35s ease}'+
   '.nv-l a:focus-visible{outline:2px solid #fff;outline-offset:2px}'+
   '.nv-l a:hover,.nv-l a:focus-visible{transform:translateX(-4px)}'+
-  '/* enlace a la página de novedades: discreto, solo texto con flecha (no es un botón como las filas) */'+
-  '.nv-mas{margin-top:8px;padding:0 4px}'+
-  '.nv-l .nv-mas a{display:inline-flex;align-items:center;gap:8px;padding:6px 2px;border:0;border-radius:0;background:none;box-shadow:none;font:600 14px/1.2 var(--f);color:rgba(255,255,255,.78);text-decoration:underline;text-decoration-color:rgba(255,255,255,.28);text-underline-offset:4px;transition:color .25s,text-decoration-color .25s}'+
-  '.nv-l .nv-mas a::before,.nv-l .nv-mas a::after{display:none}'+
-  '.nv-l .nv-mas .nv-a{width:14px;height:14px;opacity:.75;transition:translate .3s cubic-bezier(.34,1.56,.64,1),opacity .2s}'+
-  '.nv-l .nv-mas a:hover,.nv-l .nv-mas a:focus-visible,.nv-l .nv-mas a:active{transform:none;color:#fff;border-color:transparent;box-shadow:none;text-shadow:none;text-decoration-color:#5aaaff}'+
-  '.nv-l .nv-mas a:hover .nv-a,.nv-l .nv-mas a:focus-visible .nv-a{opacity:1;translate:4px 0}'+
-  '.nv-n{font:900 italic 15px/1 var(--fh,var(--f));color:#5aaaff;min-width:1.4em;transition:color .22s}'+
-  '.nv-l a:hover .nv-n,.nv-l a:focus-visible .nv-n{color:#fff}'+
+  '/* el estudio favorito: apenas destacado */'+
+  '.nv-l a.nv-fav{border-color:rgba(90,170,255,.55);background:linear-gradient(100deg,rgba(11,117,244,.34),rgba(255,255,255,.07) 75%)}'+
+  '.nv-f{margin-left:8px;font:500 12px/1 var(--f);color:#8cc4ff}'+
   '.nv-t{display:block;font:700 16px/1.22 var(--f)}'+
   '.nv-s{display:block;margin-top:4px;font:400 13px/1 var(--f);color:rgba(255,255,255,.66);transition:color .22s}'+
   '.nv-l a:hover .nv-s,.nv-l a:focus-visible .nv-s{color:rgba(255,255,255,.88)}'+
@@ -95,29 +91,23 @@
 
   /* ---------- HTML ---------- */
   function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
-  var filas=NOVEDADES.map(function(n,i){
-    return '<li><a href="'+esc(n.u)+'" target="_blank" rel="noopener noreferrer">'+
-      '<span class="nv-n" aria-hidden="true">'+(i<9?'0':'')+(i+1)+'</span>'+
-      '<span><span class="nv-t">'+esc(n.t)+'</span><span class="nv-s">'+esc(n.s)+'</span></span>'+
+  var filas=ESTUDIOS.map(function(n){
+    return '<li><a'+(n.fav?' class="nv-fav"':'')+' href="'+esc(n.u)+'" target="_blank" rel="noopener noreferrer">'+
+      '<span><span class="nv-t">'+esc(n.t)+(n.fav?'<span class="nv-f">'+TX.fav+'</span>':'')+'</span><span class="nv-s">'+esc(n.s)+'</span></span>'+
       '<svg class="nv-a" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>'+
-      '<span class="nv-sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">(se abre en una pestaña nueva)</span>'+
+      '<span class="nv-sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">'+TX.nueva+'</span>'+
     '</a></li>';
   }).join('');
-  // botón al final de la lista: lleva a la página con cada novedad explicada (no aparece en esa misma página)
-  if(!/\/novedades\/?$/.test(location.pathname)){
-    filas+='<li class="nv-mas"><a href="/novedades"><span>Ver las novedades explicadas</span>'+
-      '<svg class="nv-a" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>';
-  }
   var el=document.createElement('aside');
-  el.id='nv';el.setAttribute('aria-label','Novedades del diseño');
+  el.id='nv';el.setAttribute('aria-label',TX.tab);
   el.innerHTML=
     '<button class="nv-tab" type="button" aria-expanded="false" aria-controls="nv-panel">'+
-      '<i aria-hidden="true"></i><span>Novedades</span>'+
+      '<i aria-hidden="true"></i><span>'+TX.tab+'</span>'+
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>'+
     '</button>'+
-    '<div class="nv-p" id="nv-panel" role="region" aria-label="Novedades del diseño" inert>'+
-      '<div class="nv-h"><div><h2>Novedades del diseño</h2><small>'+esc(FECHA)+'</small></div>'+
-      '<button class="nv-x" type="button" aria-label="Cerrar novedades"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
+    '<div class="nv-p" id="nv-panel" role="region" aria-label="'+TX.tab+'" inert>'+
+      '<div class="nv-h"><div><h2>'+TX.h+'</h2><small>'+TX.sub+'</small></div>'+
+      '<button class="nv-x" type="button" aria-label="'+TX.cerrar+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
       '<ul class="nv-l">'+filas+'</ul>'+
     '</div>';
   document.body.appendChild(el);
