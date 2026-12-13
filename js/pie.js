@@ -172,7 +172,7 @@
       M = m; construir(!reduce); listo = true;
       if (reduce) { items.forEach(it => it.el.classList.add('lista')); }
       if (cancha.classList.contains('on')) empezar();
-    }).catch(() => { console.warn('qfadesign · pie: no se pudo cargar ' + VENDOR + ' (la física de los stickers). Revisá que el archivo js/vendor/matter.min.js esté subido.'); const h = cancha.querySelector('.qf-hint'); if (h) h.remove(); });
+    }).catch(() => { const h = cancha.querySelector('.qf-hint'); if (h) h.remove(); });
   }
   if ('IntersectionObserver' in window) {
     new IntersectionObserver((en, o) => { if (en.some(x => x.isIntersecting)) { iniciar(); o.disconnect(); } }, { rootMargin: '900px 0px' }).observe(cancha);
@@ -189,4 +189,59 @@
       if (Math.abs(cancha.clientWidth - ancho) / ancho > 0.05) { construir(false); items.forEach(it => it.el.classList.add('lista')); empezo = true; pintar(); }
     }, 180);
   }).observe(cancha);
+})();
+
+/* Pie · botones "Mail" (copia la dirección) y "Contactate conmigo" (abre la ventana de js/contacto-rapido.js) */
+(() => {
+  const datos = document.querySelector('#pie .qf-datos');
+  if (!datos) return;
+  const MAIL = 'qfadesignn@gmail.com';
+  const EN = /^en/i.test(document.documentElement.lang || '');
+  const st = document.createElement('style');
+  // sutiles: solo texto, como "Volver arriba" pero más chico y apagado; la línea aparece al pasar
+  st.textContent = '.qf-pb{position:relative;display:inline-block;padding:.5em 0;border:0;background:none;color:#fff;font:300 15px/1.2 var(--f);text-decoration:none;cursor:pointer;opacity:.7;transition:opacity .2s}' +
+    '.qf-pb::after{content:"";position:absolute;left:0;right:0;bottom:.25em;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .3s}' +
+    '.qf-pb:hover,.qf-pb:focus-visible,.qf-pb.ok{opacity:1}.qf-pb:hover::after,.qf-pb:focus-visible::after{transform:scaleX(1)}' +
+    '.qf-pb:focus-visible{outline:2px solid #fff;outline-offset:4px}' +
+    // aire entre las filas del pie
+    '#pie .qf-fila{gap:32px 56px;padding-top:40px;padding-bottom:30px}' +
+    '#pie .qf-datos{gap:20px 44px}' +
+    '#pie .firma{margin:0;padding:12px 24px 40px;line-height:2.1}' +
+    '@media(max-width:700px){#pie .qf-fila{gap:36px;padding-top:44px;padding-bottom:36px}#pie .qf-redes{display:grid;grid-template-columns:auto auto;justify-content:center;justify-items:center;gap:20px 56px}' +
+    '#pie .qf-datos{width:100%;gap:28px 48px}#pie .qf-datos .qf-subir{flex-basis:100%;text-align:center}#pie .qf-datos .qf-subir::after{display:none}' +
+    '#pie .firma{padding-bottom:92px}}';
+  document.head.appendChild(st);
+
+  const mail = document.createElement('button');
+  mail.type = 'button'; mail.className = 'qf-pb';
+  const nombre = EN ? 'Email' : 'Mail';
+  mail.textContent = nombre;
+  mail.setAttribute('aria-label', (EN ? 'Copy my email: ' : 'Copiar mi mail: ') + MAIL);
+  const aviso = document.createElement('span');
+  aviso.className = 'sr-only'; aviso.setAttribute('role', 'status');
+  let reloj = 0;
+  const listo = () => {
+    mail.textContent = aviso.textContent = EN ? 'Copied!' : '¡Copiado!';
+    mail.classList.add('ok');
+    clearTimeout(reloj);
+    reloj = setTimeout(() => { mail.textContent = nombre; aviso.textContent = ''; mail.classList.remove('ok'); }, 2000);
+  };
+  const aMano = () => {
+    const t = document.createElement('textarea');
+    t.value = MAIL; t.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(t); t.select();
+    try { if (document.execCommand('copy')) listo(); } catch (e) {}
+    t.remove();
+  };
+  mail.addEventListener('click', () => {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(MAIL).then(listo, aMano); else aMano();
+  });
+
+  const contacto = document.createElement('a');
+  contacto.className = 'qf-pb';
+  contacto.href = EN ? '/en/contacto' : '/contacto';
+  contacto.setAttribute('data-abrir-contacto', '');
+  contacto.textContent = EN ? 'Contact me' : 'Contactate conmigo';
+
+  datos.prepend(mail, contacto, aviso);
 })();

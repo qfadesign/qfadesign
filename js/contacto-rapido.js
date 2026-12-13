@@ -75,14 +75,14 @@
     if(previo&&previo.focus)previo.focus();
   }
 
-  var disparadores=links.concat([].slice.call(document.querySelectorAll('[data-abrir-contacto]')));
-  disparadores.forEach(function(a){
-    a.addEventListener('click',function(e){
-      // ctrl/cmd/shift/alt o clic del medio: se comporta como un link normal (abre la página)
-      if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
-      e.preventDefault();abrir(a);
-    });
-  });
+  function alTocar(a,e){
+    // ctrl/cmd/shift/alt o clic del medio: se comporta como un link normal (abre la página)
+    if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();abrir(a);
+  }
+  links.forEach(function(a){a.addEventListener('click',function(e){alTocar(a,e)})});
+  // en el documento, para que funcionen también los botones que se crean después (el del pie)
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-abrir-contacto]');if(a)alTocar(a,e)},true);
   ov.addEventListener('click',function(e){if(e.target===ov)cerrar()});
   ov.querySelector('.cr-x').addEventListener('click',cerrar);
   document.addEventListener('keydown',function(e){
