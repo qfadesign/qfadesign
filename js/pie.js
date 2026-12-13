@@ -245,3 +245,28 @@
 
   datos.prepend(mail, contacto, aviso);
 })();
+
+/* Pie · "Volver arriba": al pasar el mouse las letras ruedan hacia arriba, una detrás de otra */
+(() => {
+  const b = document.querySelector('#pie .qf-subir');
+  if (!b) return;
+  const texto = b.textContent.trim();
+  const st = document.createElement('style');
+  st.textContent = '#pie .qf-subir::after{display:none}' +
+    '.qf-rl{display:inline-flex;overflow:hidden;height:1.25em;line-height:1.25em;vertical-align:bottom;white-space:pre}' +
+    '.qf-rl i{font-style:normal;text-shadow:0 1.25em 0 #5aa8ff;transition:transform .4s cubic-bezier(.6,0,.2,1);transition-delay:calc(var(--i)*28ms)}' +
+    '.qf-subir:hover .qf-rl i,.qf-subir:focus-visible .qf-rl i{transform:translateY(-1.25em)}' +
+    '@media(prefers-reduced-motion:reduce){.qf-rl i{transition:none}}';
+  document.head.appendChild(st);
+  const caja = document.createElement('span');
+  caja.className = 'qf-rl';
+  caja.setAttribute('aria-hidden', 'true');
+  [...texto].forEach((c, n) => {
+    const i = document.createElement('i');
+    i.textContent = c; i.style.setProperty('--i', n);
+    caja.appendChild(i);
+  });
+  b.setAttribute('aria-label', texto);
+  b.textContent = '';
+  b.appendChild(caja);
+})();
