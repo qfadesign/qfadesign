@@ -88,6 +88,13 @@
   'body:has(nav.abierto) #nv{opacity:0!important;visibility:hidden;pointer-events:none;transition:opacity .2s ease,visibility 0s .2s,translate 0s!important}'+
   '@media(prefers-reduced-motion:reduce){.nv-tab{animation:none}#nv,.nv-tab,.nv-tab svg,.nv-l a,.nv-a,.nv-x,.nv-tab::before,.nv-tab::after,.nv-x::before,.nv-x::after,.nv-l a::before,.nv-l a::after{transition-duration:.01s!important}}'+
   '@media print{#nv{display:none}}';
+  /* pestaña compacta y visible; mientras se hace scroll se guarda a medias (asoma un borde) y al frenar vuelve a salir */
+  css+='.nv-tab,.nv-tab:hover,.nv-tab:focus-visible,.nv-tab:active{width:34px;padding:14px 0;gap:9px;margin-right:10px;border-radius:14px 0 0 14px}'+
+  '.nv-tab{background:linear-gradient(180deg,rgba(11,117,244,.92),rgba(8,71,163,.88));border-color:rgba(255,255,255,.45)}'+
+  '#nv.nv-on .nv-tab{border-radius:14px}'+
+  '.nv-tab span{font-size:14px}.nv-tab svg{display:none}.nv-tab i{width:8px;height:8px;background:#fff}'+
+  '@media(max-width:760px){#nv .nv-tab{width:30px;padding:13px 0}#nv .nv-tab span{font-size:13px}}'+
+  '#nv.nv-scroll:not(.nv-on){--nv-x:calc(var(--nv-w) + 32px)}';
   var st=document.createElement('style');st.id='nv-css';st.textContent=css;document.head.appendChild(st);
 
   /* ---------- HTML ---------- */
@@ -112,6 +119,13 @@
       '<ul class="nv-l">'+filas+'</ul>'+
     '</div>';
   document.body.appendChild(el);
+
+  // se guarda mientras hay scroll y sale de nuevo apenas frena
+  var freno;
+  window.addEventListener('scroll',function(){
+    el.classList.add('nv-scroll');clearTimeout(freno);
+    freno=setTimeout(function(){el.classList.remove('nv-scroll')},350);
+  },{passive:true});
 
   var tab=el.querySelector('.nv-tab'),panel=el.querySelector('.nv-p'),x=el.querySelector('.nv-x');
   function abrir(){el.classList.add('nv-on');tab.setAttribute('aria-expanded','true');panel.removeAttribute('inert')}
