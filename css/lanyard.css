@@ -29,6 +29,8 @@ html body.f-acerca .ah-lany.lany-on ~ .ah-foto{display:none}
     margin-top:calc(-1 * var(--lany-ext));height:calc(clamp(500px,128vw,720px) + var(--lany-ext))}
   /* en celular el título "Acerca de" queda por delante de la cinta (la cinta cuelga desde atrás del sticker) */
   html body.f-acerca .ah:has(.ah-lany.lany-on) .ah-bg{position:relative;z-index:2}
+  /* mientras la tarjeta no está (cargando, sin WebGL o si falla), su hueco no empuja la foto de reserva: la foto sube justo debajo del título */
+  html body.f-acerca .ah-lany:not(.lany-on) ~ .ah-foto{margin-top:calc(14px - clamp(500px,128vw,720px))}
   html body.f-acerca .ah-lany.lany-on ~ .ah-a.vid{margin-top:18px}
   html body.f-acerca .ah-lany.lany-on ~ .ah-chips{margin-top:clamp(14px,3vw,22px)}
 }
